@@ -305,7 +305,9 @@ select.sortsel{padding:4px 8px;border:1px solid var(--border);border-radius:7px;
 let D={tanks:[],policy:[],hot:[],links:[],tracker:{},compare:[],brief:{},alerts:[],
        legacyData:[],fundingData:[],analystsData:[]};
 let cat='all';
-let cardArts=[];
+// 文章数据通过 data-art 属性存储，避免全局数组索引失效问题
+function artEncode(obj){return btoa(encodeURIComponent(JSON.stringify(obj)));}
+function omData(el){const a=JSON.parse(decodeURIComponent(atob(el.dataset.art)));om(a.t,a.tz,a.l,a.d,a.dz,a.s);}
 const CC={'tech-policy':'#2563eb','ai-safety':'#7c3aed','university':'#059669',
   'general':'#0891b2','government':'#d97706','science':'#dc2626',
   'digital-rights':'#db2877','cyber-defense':'#1e40af','other':'#6b7280'};
@@ -339,8 +341,6 @@ function om(title,tz,link,desc,dz,src){
 }
 function cm(ev){if(!ev||ev.target===document.getElementById('mbg'))document.getElementById('mbg').classList.remove('open')}
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')cm()});
-// 通过索引打开弹窗，避免 onclick 中文字符串引号问题
-function omIdx(i){const a=cardArts[i];if(a)om(a.title,a.tz,a.link,a.desc,a.dz,a.src);}
 
 // ── card ──────────────────────────────────────────────
 function rkBadge(t){
@@ -362,12 +362,10 @@ function bars(t){
 function mkCard(t){
   const col=CC[t.category]||'#6b7280';
   const arts=t.articles||[];
-  // 用 data-* 属性传递数据，彻底避免 JSON.stringify 嵌入 HTML onclick 的引号冲突
   const ahtml=arts.length?arts.map((a,i)=>{
-    const idx=cardArts.length;
-    cardArts.push({title:a.title,tz:a.title_zh||'',link:a.link,
-                   desc:a.description||'',dz:a.desc_zh||'',src:t.name_zh||t.name});
-    return`<div class="ai" onclick="omIdx(${idx})">
+    const enc=artEncode({t:a.title,tz:a.title_zh||'',l:a.link,
+                         d:a.description||'',dz:a.desc_zh||'',s:t.name_zh||t.name});
+    return`<div class="ai" onclick="omData(this)" data-art="${enc}">
       <span class="an">${i+1}</span>
       <span class="at">${e(a.title_zh||a.title)}</span>
     </div>`;
@@ -396,7 +394,6 @@ function mkCard(t){
 
 // ── filter (feeds) ────────────────────────────────────
 function filter(){
-  cardArts=[];
   const q=document.getElementById('srch').value.toLowerCase().trim();
   const s=document.getElementById('sortsel').value;
   let vis=D.tanks.filter(t=>{
@@ -457,11 +454,10 @@ function renderTracker(){
 }
 function renderTrkList(items){
   if(!items||!items.length)return'<div class="empty-sec">暂无文章</div>';
-  return items.map((a,i)=>{
-    const idx=cardArts.length;
-    cardArts.push({title:a.title||'',tz:a.title||'',link:a.link||'',
-                   desc:a.desc||'',dz:a.desc||'',src:a.tank_zh||a.tank||''});
-    return`<div class="trk-item" onclick="omIdx(${idx})">
+  return items.map(a=>{
+    const enc=artEncode({t:a.title||'',tz:a.title||'',l:a.link||'',
+                         d:a.desc||'',dz:a.desc||'',s:a.tank_zh||a.tank||''});
+    return`<div class="trk-item" onclick="omData(this)" data-art="${enc}">
       <div class="trk-tank">${e(a.tank_zh||a.tank)}</div>
       <div class="trk-title">${e(a.title)}</div>
       ${a.desc?`<div class="trk-desc">${e(a.desc)}</div>`:''}
@@ -502,10 +498,9 @@ function renderPolicy(){
     <div>
       <div class="sec-title">🏛 ${e(src)}</div>
       ${items.slice(0,6).map(p=>{
-        const idx=cardArts.length;
-        cardArts.push({title:p.title,tz:p.title_zh||'',link:p.link,
-                       desc:p.description||'',dz:p.desc_zh||'',src:p.source_zh||p.source});
-        return`<div class="pi" onclick="omIdx(${idx})">
+        const enc=artEncode({t:p.title,tz:p.title_zh||'',l:p.link,
+                             d:p.description||'',dz:p.desc_zh||'',s:p.source_zh||p.source});
+        return`<div class="pi" onclick="omData(this)" data-art="${enc}">
           <div class="pi-src">${e(p.source_zh||p.source)}</div>
           <div class="pi-title">${e(p.title_zh||p.title)}</div>
           <div class="pi-date">${fd(p.pubDate)}</div>
