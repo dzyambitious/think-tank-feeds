@@ -380,18 +380,40 @@ def gnews(query,limit=PER_FEED):
     return parse_feed(curl_get(
         f"https://news.google.com/rss/search?q={quote(query)}&hl=en-US&gl=US&ceid=US:en"),limit)
 
+# 过滤掉明显是网站导航页/介绍页的文章
+JUNK_KEYWORDS = [
+    "about us","about the","contact us","our team","careers","home -",
+    "welcome to","site map","sitemap","subscribe","donate","newsletter",
+    "cart -","bookstore","your first post","hello world",
+    "网站地图","招聘","订阅","关于我们",
+]
+def is_junk(title):
+    t = title.lower()
+    return any(k in t for k in JUNK_KEYWORDS)
+
 def fetch_one(tank):
     rss=tank.get("rss","");domain=tank.get("domain","");name=tank.get("name","")
+
+    # 1. 官方 RSS（质量最高，直接用）
     if rss:
         arts=parse_feed(curl_get(rss))
+        arts=[a for a in arts if not is_junk(a.get("title",""))]
         if arts: return arts,"rss"
+
+    # 2. Google News 站内搜索，限定为报告/分析/研究类内容
     if domain:
-        arts=gnews(f"site:{domain}")
+        # 加 report OR analysis OR research 过滤掉导航页
+        arts=gnews(f'site:{domain} (report OR analysis OR research OR policy)')
+        arts=[a for a in arts if not is_junk(a.get("title",""))]
         if arts: return arts,"google-site"
         time.sleep(DELAY)
+
+    # 3. 机构名+报告关键词
     if name:
-        arts=gnews(name)
+        arts=gnews(f'"{name}" (report OR research OR policy)')
+        arts=[a for a in arts if not is_junk(a.get("title",""))]
         if arts: return arts,"google-name"
+
     return [],"none"
 
 def fetch_policy():
