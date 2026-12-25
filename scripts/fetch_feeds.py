@@ -29,7 +29,7 @@ DELAY      = 0.3
 BATCH      = 40
 
 DEEPSEEK_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
-DS_URL = "https://api.deepseek.com/chat/completions"
+DS_URL = "https://api.moonshot.cn/v1/chat/completions"
 UA = "Mozilla/5.0 (compatible; ThinkTankAggregator/1.0)"
 
 POLICY_SOURCES = [
@@ -56,7 +56,7 @@ def ds_call(prompt, max_tokens=2048, temperature=0.3):
     if not DEEPSEEK_KEY:
         return None
     payload = json.dumps({
-        "model":"deepseek-chat",
+       "model":"moonshot-v1-8k",
         "messages":[{"role":"user","content":prompt}],
         "temperature":temperature,"max_tokens":max_tokens,
     }).encode("utf-8")
