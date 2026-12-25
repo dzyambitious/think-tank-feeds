@@ -343,7 +343,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape')cm()});
 function rkBadge(t){
   const r=t.rank||999;
   const cl=r<=10?'top':r<=50?'high':'mid';
-  return`<span class="rk ${cl}">${r<=10?'★ ':r<=50?'▲ '}'#${r}</span>`;
+  return`<span class="rk ${cl}">${r<=10?'★ ':r<=50?'▲ ':''}#${r}</span>`;
 }
 function bars(t){
   const a=t.authority||5,g=t.gov_ties||5;
