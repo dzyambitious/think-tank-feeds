@@ -50,5 +50,8 @@ jobs:
           if [ -f archive.json ]; then
             git add archive.json
           fi
-          git diff --cached --quiet && echo "No changes" || git commit -m "auto: update feeds and archive"
-          git push
+                    git diff --cached --quiet && echo "No changes" || (
+            git commit -m "auto: update feeds and archive"
+            git pull --rebase origin main
+            git push
+          )
