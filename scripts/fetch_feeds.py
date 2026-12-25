@@ -29,7 +29,7 @@ DELAY      = 0.3
 BATCH      = 40
 
 DEEPSEEK_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
-DS_URL = "https://api.deepseek.com/chat/completions"
+DS_URL = "https://api.moonshot.cn/v1/chat/completions"
 UA = "Mozilla/5.0 (compatible; ThinkTankAggregator/1.0)"
 
 POLICY_SOURCES = [
@@ -56,7 +56,7 @@ def ds_call(prompt, max_tokens=2048, temperature=0.3):
     if not DEEPSEEK_KEY:
         return None
     payload = json.dumps({
-    "model":"deepseek-chat",
+        "model":"moonshot-v1-8k",
         "messages":[{"role":"user","content":prompt}],
         "temperature":temperature,"max_tokens":max_tokens,
     }).encode("utf-8")
@@ -169,11 +169,20 @@ def build_topic_tracker(tanks):
 
 # ── 共同议题分析 ───────────────────────────────────────
 def analyze_hot_topics(tanks):
+    # 收集文章及链接索引
+    article_index = []
     titles=[]
     for tank in tanks:
         for art in tank.get("articles",[]):
             t=art.get("title_zh") or art.get("title","")
-            if t: titles.append(f"[{tank['name']}] {t}")
+            if t:
+                titles.append(f"[{tank['name']}] {t}")
+                article_index.append({
+                    "tank": tank["name"],
+                    "tank_zh": tank.get("name_zh",""),
+                    "title": t,
+                    "link": art.get("link","")
+                })
     if len(titles)<10: return []
     prompt=(
         "以下是美国250家科技智库本轮发布的文章标题：\n\n"
@@ -181,12 +190,28 @@ def analyze_hot_topics(tanks):
         +"\n\n请分析并输出5-8个共同热点议题，每个议题包括："
         "议题名称（15字内）、主要观点摘要（80字内）、"
         "涉及的智库名单（逗号分隔，最多6个）、"
-        "议题的政策含义（50字内）。"
+        "议题的政策含义（50字内）、"
+        "最能代表该议题的3篇文章标题（从上面列表中选，原文）。"
         "严格按JSON数组格式输出：\n"
-        '[{"topic":"...","summary":"...","tanks":["..."],"policy_implication":"..."},...]'
+        '[{"topic":"...","summary":"...","tanks":["..."],"policy_implication":"...","rep_titles":["...","...","..."]}]'
     )
-    raw=ds_call(prompt,max_tokens=2000)
-    return parse_json_from(raw) or []
+    raw=ds_call(prompt,max_tokens=2500)
+    result = parse_json_from(raw) or []
+    # 为每个代表文章匹配链接
+    title_to_link = {a["title"]: a["link"] for a in article_index}
+    for topic in result:
+        rep_articles = []
+        for rt in topic.get("rep_titles", []):
+            link = title_to_link.get(rt, "")
+            # 模糊匹配
+            if not link:
+                for a in article_index:
+                    if rt[:20] in a["title"] or a["title"][:20] in rt:
+                        link = a["link"]
+                        break
+            rep_articles.append({"title": rt, "link": link})
+        topic["rep_articles"] = rep_articles
+    return result
 
 # ── 智库观点对比 ──────────────────────────────────────
 def build_viewpoint_comparison(tanks):
@@ -294,6 +319,21 @@ def check_alerts(tanks,policy_items):
             {"keyword":"export control","keyword_zh":"出口管制"},
             {"keyword":"AI governance","keyword_zh":"AI治理"},
             {"keyword":"autonomous weapons","keyword_zh":"自主武器"},
+            {"keyword":"NVIDIA chips","keyword_zh":"英伟达芯片"},
+            {"keyword":"chip ban","keyword_zh":"芯片禁令"},
+            {"keyword":"NDAA","keyword_zh":"国防授权法案"},
+            {"keyword":"artificial intelligence regulation","keyword_zh":"AI监管立法"},
+            {"keyword":"China military AI","keyword_zh":"中国军事AI"},
+            {"keyword":"quantum computing","keyword_zh":"量子计算"},
+            {"keyword":"biosecurity","keyword_zh":"生物安全"},
+            {"keyword":"critical infrastructure","keyword_zh":"关键基础设施"},
+            {"keyword":"disinformation","keyword_zh":"虚假信息"},
+            {"keyword":"TikTok","keyword_zh":"TikTok"},
+            {"keyword":"nuclear weapons","keyword_zh":"核武器"},
+            {"keyword":"cyber attack","keyword_zh":"网络攻击"},
+            {"keyword":"supply chain","keyword_zh":"供应链安全"},
+            {"keyword":"OpenAI","keyword_zh":"OpenAI动态"},
+            {"keyword":"Anthropic","keyword_zh":"Anthropic动态"},
         ]
         with open(ALERTS_FILE,"w",encoding="utf-8") as f:
             json.dump(default,f,ensure_ascii=False,indent=2)
@@ -334,6 +374,19 @@ def check_alerts(tanks,policy_items):
     return alerts
 
 # ── 抓取工具 ──────────────────────────────────────────
+import re as _re
+
+def strip_html(text):
+    """剥离 HTML 标签，返回纯文本"""
+    if not text: return ""
+    # 先把常见 HTML 实体替换
+    text = text.replace("&nbsp;"," ").replace("&amp;","&").replace("&lt;","<").replace("&gt;",">").replace("&quot;",'"')
+    # 剥离所有标签
+    text = _re.sub(r'<[^>]+>', '', text)
+    # 清理多余空白
+    text = _re.sub(r'\s+', ' ', text).strip()
+    return text[:400]
+
 def curl_get(url,timeout=TIMEOUT):
     try:
         r=subprocess.run(
@@ -361,7 +414,7 @@ def parse_feed(xml_text,limit=PER_FEED):
             title=g("title");link=g("link")
             if title and link:
                 arts.append({"title":title,"title_zh":"","link":link,
-                             "pubDate":g("pubDate"),"description":g("description")[:400],"desc_zh":""})
+                             "pubDate":g("pubDate"),"description":strip_html(g("description")),"desc_zh":""})
         return arts
     NS="http://www.w3.org/2005/Atom"
     for entry in (root.findall(f"{{{NS}}}entry") or root.findall("entry"))[:limit]:
@@ -373,7 +426,7 @@ def parse_feed(xml_text,limit=PER_FEED):
         link=(le.get("href","") or ga("link")) if le is not None else ""
         if title and link:
             arts.append({"title":title,"title_zh":"","link":link.strip(),
-                         "pubDate":ga("updated"),"description":ga("summary")[:400],"desc_zh":""})
+                         "pubDate":ga("updated"),"description":strip_html(ga("summary")),"desc_zh":""})
     return arts
 
 def gnews(query,limit=PER_FEED):
