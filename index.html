@@ -659,7 +659,7 @@ async function load(){
       '更新于 '+data.updated.replace('T',' ').replace('Z',' UTC');
 
     document.getElementById('loading').style.display='none';
-    document.getElementById('p-feeds').style.display='block';
+    document.getElementById('p-feeds').classList.add('show');
     filter();
     renderTopics();renderTracker();renderCompare();
     renderPolicy();renderLinks();renderBrief();renderAlerts();
