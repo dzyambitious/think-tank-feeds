@@ -272,7 +272,7 @@ function renderCard(tank) {
         <div class="article-item">
           <span class="art-num">${i+1}</span>
           <a class="art-link" href="${escHtml(a.link)}" target="_blank" rel="noopener">
-            ${escHtml(a.title)}
+            ${escHtml(a.title_zh || a.title)}
           </a>
         </div>`).join('')
     : '<div class="no-articles">暂无文章（本次抓取未获取到内容）</div>';
