@@ -1,0 +1,27 @@
+name: Update feeds
+
+on:
+  schedule:
+    - cron: "15 * * * *"
+    - cron: "45 * * * *"
+  workflow_dispatch:
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch think tank feeds
+        run: python scripts/fetch_feeds.py
+      - name: Commit feeds.json
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add feeds.json
+          git diff --cached --quiet && echo "No changes" || git commit -m "auto: update feeds.json"
+          git push
