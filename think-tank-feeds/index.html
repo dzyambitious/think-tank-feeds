@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>美国科技智库动态</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --text-muted: #64748b;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  --shadow-hover: 0 4px 12px rgba(0,0,0,.12);
+
+  --c-tech:    #2563eb;
+  --c-ai:      #7c3aed;
+  --c-univ:    #059669;
+  --c-general: #0891b2;
+  --c-gov:     #d97706;
+  --c-science: #dc2626;
+  --c-digital: #db2777;
+  --c-cyber:   #1e40af;
+  --c-other:   #6b7280;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+       background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* ── Header ── */
+header {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  color: #fff; padding: 20px 24px 16px;
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.header-icon { font-size: 32px; }
+.header-title h1 { font-size: 22px; font-weight: 700; letter-spacing: .5px; }
+.header-title p  { font-size: 13px; color: #94a3b8; margin-top: 2px; }
+.header-stats {
+  margin-left: auto; display: flex; gap: 20px; flex-wrap: wrap;
+}
+.stat-item { text-align: right; }
+.stat-num  { font-size: 22px; font-weight: 700; color: #60a5fa; }
+.stat-label{ font-size: 11px; color: #94a3b8; }
+
+/* ── Toolbar ── */
+.toolbar {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 24px; position: sticky; top: 0; z-index: 100;
+  display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+}
+.search-wrap { position: relative; }
+.search-wrap input {
+  padding: 7px 12px 7px 36px; border: 1px solid var(--border);
+  border-radius: 8px; font-size: 14px; outline: none; width: 220px;
+  background: var(--bg); color: var(--text);
+}
+.search-wrap input:focus { border-color: #2563eb; background: #fff; }
+.search-icon {
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  color: var(--text-muted); pointer-events: none; font-size: 14px;
+}
+.filter-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tab {
+  padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 500;
+  border: 1.5px solid var(--border); background: var(--surface);
+  color: var(--text-muted); cursor: pointer; transition: all .15s;
+  white-space: nowrap;
+}
+.tab:hover   { border-color: #94a3b8; color: var(--text); }
+.tab.active  { color: #fff; border-color: transparent; }
+.tab[data-cat="all"]     .active, .tab.active[data-cat="all"]     { background: #1e293b; }
+.tab.active[data-cat="tech-policy"]  { background: var(--c-tech); }
+.tab.active[data-cat="ai-safety"]    { background: var(--c-ai); }
+.tab.active[data-cat="university"]   { background: var(--c-univ); }
+.tab.active[data-cat="general"]      { background: var(--c-general); }
+.tab.active[data-cat="government"]   { background: var(--c-gov); }
+.tab.active[data-cat="science"]      { background: var(--c-science); }
+.tab.active[data-cat="digital-rights"]{ background: var(--c-digital); }
+.tab.active[data-cat="cyber-defense"]{ background: var(--c-cyber); }
+.tab.active[data-cat="other"]        { background: var(--c-other); }
+
+/* ── Status bar ── */
+.statusbar {
+  padding: 8px 24px; font-size: 12px; color: var(--text-muted);
+  display: flex; gap: 16px; align-items: center; border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e;
+       display: inline-block; margin-right: 4px; }
+.dot.warn { background: #f59e0b; }
+.dot.err  { background: #ef4444; }
+
+/* ── Grid ── */
+.grid {
+  display: grid; padding: 20px 24px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px; max-width: 1600px; margin: 0 auto;
+}
+
+/* ── Card ── */
+.card {
+  background: var(--surface); border-radius: 12px; border: 1px solid var(--border);
+  box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;
+  transition: box-shadow .15s, transform .15s;
+}
+.card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+.card.empty { opacity: .55; }
+
+.card-header {
+  padding: 14px 16px 10px;
+  border-left: 4px solid var(--accent, #94a3b8);
+}
+.card-name { font-size: 15px; font-weight: 700; line-height: 1.3; }
+.card-name-zh { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.card-meta { display: flex; gap: 8px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+.badge {
+  font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 10px;
+  color: #fff; white-space: nowrap;
+}
+.loc { font-size: 11px; color: var(--text-muted); }
+
+/* ── Article list ── */
+.articles { flex: 1; padding: 0 16px 12px; }
+.article-item {
+  padding: 7px 0; border-bottom: 1px solid var(--border);
+  display: flex; gap: 8px; align-items: flex-start;
+}
+.article-item:last-child { border-bottom: none; }
+.art-num { font-size: 10px; color: var(--text-muted); min-width: 14px; padding-top: 1px; }
+.art-link {
+  font-size: 13px; color: #2563eb; text-decoration: none; line-height: 1.4;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.art-link:hover { text-decoration: underline; color: #1d4ed8; }
+
+/* ── Card footer ── */
+.card-footer {
+  padding: 8px 16px; border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px; color: var(--text-muted); background: #fafafa;
+}
+.source-badge {
+  font-size: 10px; padding: 1px 6px; border-radius: 6px;
+  background: #f1f5f9; color: #64748b;
+}
+.source-rss   { background: #fef3c7; color: #d97706; }
+.source-google{ background: #ede9fe; color: #7c3aed; }
+
+/* ── Empty / loading ── */
+.empty-msg { text-align: center; padding: 40px; color: var(--text-muted); font-size: 15px; }
+#loading { text-align: center; padding: 60px 24px; color: var(--text-muted); font-size: 15px; }
+.spinner { display: inline-block; width: 28px; height: 28px; border: 3px solid var(--border);
+           border-top-color: #2563eb; border-radius: 50%; animation: spin .7s linear infinite;
+           margin-bottom: 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── No-data card ── */
+.no-articles { padding: 12px 16px; font-size: 12px; color: var(--text-muted);
+               font-style: italic; }
+
+@media (max-width: 600px) {
+  .grid { padding: 12px; gap: 12px; }
+  .toolbar { padding: 10px 12px; }
+  .search-wrap input { width: 160px; }
+  header { padding: 14px 12px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-icon">🏛️</div>
+  <div class="header-title">
+    <h1>美国科技智库动态</h1>
+    <p>US Tech Think Tank Monitor · 250家智库 · 自动聚合</p>
+  </div>
+  <div class="header-stats">
+    <div class="stat-item">
+      <div class="stat-num" id="stat-tanks">—</div>
+      <div class="stat-label">有内容智库</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" id="stat-articles">—</div>
+      <div class="stat-label">篇文章</div>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="search" placeholder="搜索智库或文章…" oninput="applyFilter()">
+  </div>
+  <div class="filter-tabs" id="tabs">
+    <button class="tab active" data-cat="all" onclick="setTab(this)">全部</button>
+    <button class="tab" data-cat="tech-policy" onclick="setTab(this)">专注科技政策</button>
+    <button class="tab" data-cat="ai-safety" onclick="setTab(this)">AI政策与安全</button>
+    <button class="tab" data-cat="university" onclick="setTab(this)">大学中心</button>
+    <button class="tab" data-cat="general" onclick="setTab(this)">综合智库</button>
+    <button class="tab" data-cat="government" onclick="setTab(this)">政府研究</button>
+    <button class="tab" data-cat="science" onclick="setTab(this)">科学能源</button>
+    <button class="tab" data-cat="digital-rights" onclick="setTab(this)">数字权利</button>
+    <button class="tab" data-cat="cyber-defense" onclick="setTab(this)">网络防务</button>
+    <button class="tab" data-cat="other" onclick="setTab(this)">其他</button>
+  </div>
+</div>
+
+<div class="statusbar">
+  <span id="status-dot" class="dot warn"></span>
+  <span id="status-text">加载中…</span>
+  <span id="status-updated"></span>
+  <span id="status-count" style="margin-left:auto"></span>
+</div>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <div>正在加载智库数据…</div>
+</div>
+
+<div class="grid" id="grid" style="display:none"></div>
+
+<script>
+// ── 分类颜色映射 ─────────────────────────────────────
+const CAT_COLOR = {
+  'tech-policy':   '#2563eb',
+  'ai-safety':     '#7c3aed',
+  'university':    '#059669',
+  'general':       '#0891b2',
+  'government':    '#d97706',
+  'science':       '#dc2626',
+  'digital-rights':'#db2777',
+  'cyber-defense': '#1e40af',
+  'other':         '#6b7280',
+};
+
+const SOURCE_LABEL = {
+  rss:          'RSS',
+  'google-site':'Google·站内',
+  'google-name':'Google·名称',
+  none:         '无内容',
+  error:        '抓取失败',
+};
+
+let allTanks = [];
+let activeCat = 'all';
+
+// ── 格式化时间 ────────────────────────────────────────
+function fmtDate(str) {
+  if (!str) return '';
+  try {
+    const d = new Date(str);
+    if (isNaN(d)) return str.slice(0, 16);
+    const now = Date.now();
+    const diff = now - d.getTime();
+    if (diff < 3600000)   return Math.floor(diff/60000) + ' 分钟前';
+    if (diff < 86400000)  return Math.floor(diff/3600000) + ' 小时前';
+    if (diff < 2592000000)return Math.floor(diff/86400000) + ' 天前';
+    return d.toISOString().slice(0,10);
+  } catch { return ''; }
+}
+
+// ── 渲染单张卡片 ──────────────────────────────────────
+function renderCard(tank) {
+  const color   = CAT_COLOR[tank.category] || '#6b7280';
+  const arts    = tank.articles || [];
+  const hasArts = arts.length > 0;
+
+  const artHTML = hasArts
+    ? arts.map((a, i) => `
+        <div class="article-item">
+          <span class="art-num">${i+1}</span>
+          <a class="art-link" href="${escHtml(a.link)}" target="_blank" rel="noopener">
+            ${escHtml(a.title)}
+          </a>
+        </div>`).join('')
+    : '<div class="no-articles">暂无文章（本次抓取未获取到内容）</div>';
+
+  const latestDate = arts.length ? fmtDate(arts[0].pubDate) : '';
+  const srcCls = tank.source === 'rss' ? 'source-rss'
+               : tank.source.startsWith('google') ? 'source-google' : '';
+  const srcLabel = SOURCE_LABEL[tank.source] || tank.source;
+
+  return `
+    <div class="card${hasArts ? '' : ' empty'}"
+         data-cat="${tank.category}"
+         data-name="${(tank.name + ' ' + tank.name_zh).toLowerCase()}">
+      <div class="card-header" style="border-left-color:${color}">
+        <div class="card-name">${escHtml(tank.name)}</div>
+        ${tank.name_zh !== tank.name ? `<div class="card-name-zh">${escHtml(tank.name_zh)}</div>` : ''}
+        <div class="card-meta">
+          <span class="badge" style="background:${color}">${escHtml(tank.category_zh)}</span>
+          <span class="loc">📍 ${escHtml(tank.location)}</span>
+        </div>
+      </div>
+      <div class="articles">${artHTML}</div>
+      <div class="card-footer">
+        <span>${latestDate ? '最新：' + latestDate : ''}</span>
+        <span class="source-badge ${srcCls}">${srcLabel}</span>
+      </div>
+    </div>`;
+}
+
+function escHtml(s) {
+  if (!s) return '';
+  return String(s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+// ── 过滤 + 渲染 ───────────────────────────────────────
+function applyFilter() {
+  const q   = document.getElementById('search').value.toLowerCase().trim();
+  const grid = document.getElementById('grid');
+
+  const visible = allTanks.filter(t => {
+    const catOk = activeCat === 'all' || t.category === activeCat;
+    if (!catOk) return false;
+    if (!q) return true;
+    const haystack = (t.name + ' ' + t.name_zh + ' ' + t.location).toLowerCase();
+    const artText  = (t.articles || []).map(a => a.title).join(' ').toLowerCase();
+    return haystack.includes(q) || artText.includes(q);
+  });
+
+  document.getElementById('status-count').textContent =
+    `显示 ${visible.length} / ${allTanks.length} 家`;
+
+  if (visible.length === 0) {
+    grid.innerHTML = `<div class="empty-msg" style="grid-column:1/-1">
+      没有匹配的智库，请换个关键词。</div>`;
+    return;
+  }
+
+  // 有文章的排前面，再按类别分组
+  const sorted = [...visible].sort((a, b) => {
+    const ha = (a.articles||[]).length > 0 ? 0 : 1;
+    const hb = (b.articles||[]).length > 0 ? 0 : 1;
+    if (ha !== hb) return ha - hb;
+    return a.category.localeCompare(b.category);
+  });
+
+  grid.innerHTML = sorted.map(renderCard).join('');
+}
+
+function setTab(el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  activeCat = el.dataset.cat;
+  applyFilter();
+}
+
+// ── 加载 feeds.json ───────────────────────────────────
+async function loadFeeds() {
+  const dot  = document.getElementById('status-dot');
+  const txt  = document.getElementById('status-text');
+  const upd  = document.getElementById('status-updated');
+  const grid = document.getElementById('grid');
+  const load = document.getElementById('loading');
+
+  try {
+    const res  = await fetch('feeds.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+
+    allTanks = data.tanks || [];
+
+    const totalArts = allTanks.reduce((s, t) => s + (t.articles||[]).length, 0);
+    const withArts  = allTanks.filter(t => (t.articles||[]).length > 0).length;
+
+    document.getElementById('stat-tanks').textContent    = withArts;
+    document.getElementById('stat-articles').textContent = totalArts;
+
+    dot.className = 'dot';
+    txt.textContent = `数据来自 feeds.json`;
+    if (data.updated) {
+      upd.textContent = '更新于 ' + data.updated.replace('T',' ').replace('Z',' UTC');
+    }
+
+    load.style.display = 'none';
+    grid.style.display = 'grid';
+    applyFilter();
+
+  } catch (err) {
+    dot.className = 'dot err';
+    txt.textContent = '无法加载 feeds.json（' + err.message + '）';
+    load.innerHTML  = `<div style="color:#ef4444">
+      ⚠️ 无法加载 feeds.json。<br><br>
+      如果您是直接双击打开 HTML 文件，请用本地服务器（<code>python -m http.server 8000</code>）。<br>
+      如果已部署到 GitHub Pages，请先运行一次 Actions 生成 feeds.json。
+    </div>`;
+  }
+}
+
+loadFeeds();
+</script>
+</body>
+</html>
