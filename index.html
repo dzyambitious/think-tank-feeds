@@ -335,7 +335,8 @@ function gp(id,btn){
 function om(title,tz,link,desc,dz,src){
   document.getElementById('mt').textContent=tz||title;
   document.getElementById('ms').textContent=src;
-  document.getElementById('md').textContent=dz||desc||'（暂无摘要）';
+  const cleanDesc=stripHtml(dz||desc||'（暂无摘要）');
+  document.getElementById('md').textContent=cleanDesc;
   document.getElementById('ml').href=link;
   document.getElementById('mbg').classList.add('open');
 }
@@ -418,6 +419,12 @@ function setCat(el){
 }
 
 // ── render hot topics ─────────────────────────────────
+function stripHtml(s){
+  if(!s)return'';
+  return s.replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&')
+           .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"')
+           .replace(/\s+/g,' ').trim();
+}
 function renderTopics(){
   const el=document.getElementById('d-topics');
   if(!D.hot.length){el.innerHTML='<div class="empty-sec">运行一次 Actions 后自动生成</div>';return}
@@ -427,6 +434,16 @@ function renderTopics(){
       <h3><span class="tnum">${i+1}</span>${e(t.topic)}</h3>
       <div class="tsum">${e(t.summary)}</div>
       ${t.policy_implication?`<div class="timpl">📋 政策含义：${e(t.policy_implication)}</div>`:''}
+      ${(t.rep_articles||[]).length?`<div style="margin-bottom:9px">
+        <div style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:5px">代表文章</div>
+        ${(t.rep_articles||[]).filter(a=>a.link).map(a=>`
+          <a href="${e(a.link)}" target="_blank" rel="noopener"
+             style="display:block;font-size:12px;color:var(--blue);text-decoration:none;margin-bottom:4px;line-height:1.4;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"
+             title="${e(a.title)}"
+             onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">
+            → ${e(a.title)}
+          </a>`).join('')}
+      </div>`:''}
       <div class="ttanks">${(t.tanks||[]).map(tk=>`<span class="tt">${e(tk)}</span>`).join('')}</div>
     </div>`).join('')}</div>`;
 }
@@ -460,7 +477,7 @@ function renderTrkList(items){
     return`<div class="trk-item" onclick="omData(this)" data-art="${enc}">
       <div class="trk-tank">${e(a.tank_zh||a.tank)}</div>
       <div class="trk-title">${e(a.title)}</div>
-      ${a.desc?`<div class="trk-desc">${e(a.desc)}</div>`:''}
+      ${a.desc?`<div class="trk-desc">${e(stripHtml(a.desc))}</div>`:''}
     </div>`;
   }).join('');
 }
