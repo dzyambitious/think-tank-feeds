@@ -238,6 +238,7 @@ select.sortsel{padding:4px 8px;border:1px solid var(--border);border-radius:7px;
   <button class="nb" onclick="gp('compare',this)">⚖️ 观点对比</button>
   <button class="nb" onclick="gp('policy',this)">🏛 政策追踪</button>
   <button class="nb" onclick="gp('links',this)">🔗 政策关联</button>
+  <button class="nb" onclick="gp('archive',this)">🗄 历史档案</button>
   <button class="nb" onclick="gp('legacy',this)">📜 影响力溯源</button>
   <button class="nb" onclick="gp('funding',this)">💰 资金图谱</button>
   <button class="nb" onclick="gp('analysts',this)">👤 研究人员</button>
@@ -284,6 +285,7 @@ select.sortsel{padding:4px 8px;border:1px solid var(--border);border-radius:7px;
 <div class="page" id="p-compare"><div id="d-compare"></div></div>
 <div class="page" id="p-policy"><div id="d-policy"></div></div>
 <div class="page" id="p-links"><div id="d-links"></div></div>
+<div class="page" id="p-archive"><div id="d-archive"></div></div>
 <div class="page" id="p-legacy"><div id="d-legacy"></div></div>
 <div class="page" id="p-funding"><div id="d-funding"></div></div>
 <div class="page" id="p-analysts"><div id="d-analysts"></div></div>
@@ -541,6 +543,90 @@ function renderLinks(){
     </div>`).join('')}</div>`;
 }
 
+// ── render archive ────────────────────────────────────
+let archiveData=null, archiveQ='', archiveTank='', archiveYear='';
+function renderArchive(){
+  const el=document.getElementById('d-archive');
+  if(!archiveData){
+    el.innerHTML='<div class="empty-sec">正在加载历史档案…</div>';
+    fetch('archive.json',{cache:'no-cache'}).then(r=>{
+      if(!r.ok)throw new Error('archive.json 尚未生成，请先在 Actions 页面手动触发一次历史爬取');
+      return r.json();
+    }).then(d=>{
+      archiveData=d;
+      renderArchive();
+    }).catch(e=>{
+      el.innerHTML=`<div class="empty-sec">
+        📂 历史档案尚未生成<br><br>
+        <b>生成方法：</b><br>
+        1. 打开 GitHub Actions 页面<br>
+        2. 点 <b>Update feeds</b> → <b>Run workflow</b><br>
+        3. 展开选项，把 <b>crawl_archive</b> 改为 <b>true</b><br>
+        4. 点绿色 Run workflow，等待约 30 分钟<br><br>
+        首次运行后，这里会显示 2016 年至今的全部历史文章。
+      </div>`;
+    });
+    return;
+  }
+  const tanks=Object.keys(archiveData.tanks||{}).sort();
+  const years=['全部','2026','2025','2024','2023','2022','2021','2020','2019','2018','2017','2016'];
+
+  // 过滤
+  let allArts=[];
+  for(const tn of tanks){
+    if(archiveTank && tn!==archiveTank) continue;
+    for(const a of archiveData.tanks[tn].articles||[]){
+      if(archiveYear && archiveYear!=='全部' && !(a.pubDate||'').startsWith(archiveYear)) continue;
+      if(archiveQ){
+        const h=(a.title+' '+a.title_zh+' '+a.description).toLowerCase();
+        if(!h.includes(archiveQ)) continue;
+      }
+      allArts.push({...a, tankName: tn});
+    }
+  }
+  allArts.sort((a,b)=>(b.pubDate||'').localeCompare(a.pubDate||''));
+
+  el.innerHTML=`
+    <div style="margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <b style="font-size:14px">🗄 历史档案</b>
+      <span style="font-size:12px;color:var(--muted)">共 ${archiveData.total} 篇 · 更新于 ${(archiveData.updated||'').replace('T',' ').replace('Z',' UTC')}</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      <div class="sw"><span class="si">🔍</span>
+        <input type="text" placeholder="搜索标题或摘要…" value="${e(archiveQ)}"
+          oninput="archiveQ=this.value.toLowerCase();renderArchive()" style="width:200px">
+      </div>
+      <select onchange="archiveTank=this.value;renderArchive()"
+              style="padding:5px 10px;border:1px solid var(--border);border-radius:7px;font-size:12px;background:var(--bg)">
+        <option value="">全部智库</option>
+        ${tanks.map(t=>`<option value="${e(t)}" ${t===archiveTank?'selected':''}>${e(t)}</option>`).join('')}
+      </select>
+      <select onchange="archiveYear=this.value;renderArchive()"
+              style="padding:5px 10px;border:1px solid var(--border);border-radius:7px;font-size:12px;background:var(--bg)">
+        ${years.map(y=>`<option value="${y}" ${y===archiveYear?'selected':''}>${y}年</option>`).join('')}
+      </select>
+      <span style="font-size:12px;color:var(--muted);align-self:center">找到 ${allArts.length} 篇</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;max-width:1000px">
+      ${allArts.slice(0,200).map(a=>{
+        const enc=artEncode({t:a.title,tz:a.title_zh||'',l:a.link,
+                             d:a.description||'',dz:a.desc_zh||'',s:a.tankName});
+        return`<div class="trk-item" onclick="omData(this)" data-art="${enc}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+            <div style="flex:1">
+              <div class="trk-tank">${e(a.tankName)}</div>
+              <div class="trk-title">${e(a.title_zh||a.title)}</div>
+              ${a.description?`<div class="trk-desc">${e(stripHtml(a.description))}</div>`:''}
+            </div>
+            <div style="font-size:11px;color:var(--muted);white-space:nowrap;padding-top:2px">${a.pubDate||''}</div>
+          </div>
+        </div>`;
+      }).join('')}
+      ${allArts.length>200?`<div style="text-align:center;color:var(--muted);font-size:12px;padding:16px">
+        显示前200条，请用搜索框或年份过滤缩小范围</div>`:''}
+    </div>`;
+}
+
 // ── render legacy ─────────────────────────────────────
 function renderLegacy(){
   const el=document.getElementById('d-legacy');
@@ -680,7 +766,7 @@ async function load(){
     filter();
     renderTopics();renderTracker();renderCompare();
     renderPolicy();renderLinks();renderBrief();renderAlerts();
-    renderLegacy();renderFunding();renderAnalysts();
+    renderLegacy();renderFunding();renderAnalysts();renderArchive();
   }catch(err){
     document.getElementById('sdot').className='dot e';
     document.getElementById('stxt').textContent='无法加载数据（'+err.message+'）';
