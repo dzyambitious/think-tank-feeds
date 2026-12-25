@@ -3,398 +3,669 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>美国科技智库动态</title>
+<title>美国科技智库情报平台</title>
 <style>
-:root {
-  --bg: #f8fafc;
-  --surface: #ffffff;
-  --border: #e2e8f0;
-  --text: #1e293b;
-  --text-muted: #64748b;
-  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
-  --shadow-hover: 0 4px 12px rgba(0,0,0,.12);
+:root{
+  --bg:#f1f5f9;--surface:#fff;--border:#e2e8f0;--text:#1e293b;--muted:#64748b;
+  --sh:0 1px 3px rgba(0,0,0,.08);--sh2:0 6px 20px rgba(0,0,0,.14);
+  --blue:#2563eb;--purple:#7c3aed;--green:#059669;--cyan:#0891b2;
+  --amber:#d97706;--red:#dc2626;--pink:#db2777;--navy:#1e40af;--gray:#6b7280;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
 
-  --c-tech:    #2563eb;
-  --c-ai:      #7c3aed;
-  --c-univ:    #059669;
-  --c-general: #0891b2;
-  --c-gov:     #d97706;
-  --c-science: #dc2626;
-  --c-digital: #db2777;
-  --c-cyber:   #1e40af;
-  --c-other:   #6b7280;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-       background: var(--bg); color: var(--text); min-height: 100vh; }
+/* header */
+header{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hicon{font-size:26px}
+.htitle h1{font-size:18px;font-weight:700}
+.htitle p{font-size:11px;color:#94a3b8;margin-top:1px}
+.hstats{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}
+.snum{font-size:19px;font-weight:700;color:#60a5fa;display:block}
+.slbl{font-size:10px;color:#94a3b8}
 
-/* ── Header ── */
-header {
-  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-  color: #fff; padding: 20px 24px 16px;
-  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-}
-.header-icon { font-size: 32px; }
-.header-title h1 { font-size: 22px; font-weight: 700; letter-spacing: .5px; }
-.header-title p  { font-size: 13px; color: #94a3b8; margin-top: 2px; }
-.header-stats {
-  margin-left: auto; display: flex; gap: 20px; flex-wrap: wrap;
-}
-.stat-item { text-align: right; }
-.stat-num  { font-size: 22px; font-weight: 700; color: #60a5fa; }
-.stat-label{ font-size: 11px; color: #94a3b8; }
+/* main nav */
+nav{background:#1e293b;display:flex;gap:1px;padding:0 12px;overflow-x:auto;flex-shrink:0}
+.nb{padding:9px 14px;font-size:12px;font-weight:600;color:#94a3b8;cursor:pointer;border:none;background:none;white-space:nowrap;border-bottom:3px solid transparent;transition:.15s}
+.nb:hover{color:#e2e8f0}
+.nb.active{color:#60a5fa;border-bottom-color:#60a5fa}
 
-/* ── Toolbar ── */
-.toolbar {
-  background: var(--surface); border-bottom: 1px solid var(--border);
-  padding: 12px 24px; position: sticky; top: 0; z-index: 100;
-  display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
-}
-.search-wrap { position: relative; }
-.search-wrap input {
-  padding: 7px 12px 7px 36px; border: 1px solid var(--border);
-  border-radius: 8px; font-size: 14px; outline: none; width: 220px;
-  background: var(--bg); color: var(--text);
-}
-.search-wrap input:focus { border-color: #2563eb; background: #fff; }
-.search-icon {
-  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
-  color: var(--text-muted); pointer-events: none; font-size: 14px;
-}
-.filter-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-.tab {
-  padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 500;
-  border: 1.5px solid var(--border); background: var(--surface);
-  color: var(--text-muted); cursor: pointer; transition: all .15s;
-  white-space: nowrap;
-}
-.tab:hover   { border-color: #94a3b8; color: var(--text); }
-.tab.active  { color: #fff; border-color: transparent; }
-.tab[data-cat="all"]     .active, .tab.active[data-cat="all"]     { background: #1e293b; }
-.tab.active[data-cat="tech-policy"]  { background: var(--c-tech); }
-.tab.active[data-cat="ai-safety"]    { background: var(--c-ai); }
-.tab.active[data-cat="university"]   { background: var(--c-univ); }
-.tab.active[data-cat="general"]      { background: var(--c-general); }
-.tab.active[data-cat="government"]   { background: var(--c-gov); }
-.tab.active[data-cat="science"]      { background: var(--c-science); }
-.tab.active[data-cat="digital-rights"]{ background: var(--c-digital); }
-.tab.active[data-cat="cyber-defense"]{ background: var(--c-cyber); }
-.tab.active[data-cat="other"]        { background: var(--c-other); }
+/* toolbar */
+.toolbar{background:#fff;border-bottom:1px solid var(--border);padding:9px 16px;position:sticky;top:0;z-index:80;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sw{position:relative}
+.sw input{padding:5px 9px 5px 30px;border:1px solid var(--border);border-radius:7px;font-size:12px;outline:none;width:180px;background:var(--bg)}
+.sw input:focus{border-color:var(--blue);background:#fff}
+.si{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px;pointer-events:none}
+.ctabs{display:flex;gap:4px;flex-wrap:wrap}
+.ctab{padding:4px 10px;border-radius:16px;font-size:11px;font-weight:500;border:1.5px solid var(--border);background:#fff;color:var(--muted);cursor:pointer;transition:.15s;white-space:nowrap}
+.ctab:hover{border-color:#94a3b8;color:var(--text)}
+.ctab.active{color:#fff;border-color:transparent}
+.ctab.active[data-cat=all]{background:#1e293b}
+.ctab.active[data-cat=tech-policy]{background:var(--blue)}
+.ctab.active[data-cat=ai-safety]{background:var(--purple)}
+.ctab.active[data-cat=university]{background:var(--green)}
+.ctab.active[data-cat=general]{background:var(--cyan)}
+.ctab.active[data-cat=government]{background:var(--amber)}
+.ctab.active[data-cat=science]{background:var(--red)}
+.ctab.active[data-cat=digital-rights]{background:var(--pink)}
+.ctab.active[data-cat=cyber-defense]{background:var(--navy)}
+.ctab.active[data-cat=other]{background:var(--gray)}
+select.sortsel{padding:4px 8px;border:1px solid var(--border);border-radius:7px;font-size:11px;background:var(--bg);color:var(--text);cursor:pointer}
 
-/* ── Status bar ── */
-.statusbar {
-  padding: 8px 24px; font-size: 12px; color: var(--text-muted);
-  display: flex; gap: 16px; align-items: center; border-bottom: 1px solid var(--border);
-  background: var(--surface);
-}
-.dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e;
-       display: inline-block; margin-right: 4px; }
-.dot.warn { background: #f59e0b; }
-.dot.err  { background: #ef4444; }
+.sbar{padding:5px 16px;font-size:11px;color:var(--muted);display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--border);background:#fff}
+.dot{width:6px;height:6px;border-radius:50%;background:#22c55e;display:inline-block;margin-right:3px}
+.dot.w{background:#f59e0b}.dot.e{background:#ef4444}
 
-/* ── Grid ── */
-.grid {
-  display: grid; padding: 20px 24px;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 16px; max-width: 1600px; margin: 0 auto;
-}
+/* pages */
+.page{display:none;padding:16px 18px;max-width:1600px;margin:0 auto}
+.page.show{display:block}
 
-/* ── Card ── */
-.card {
-  background: var(--surface); border-radius: 12px; border: 1px solid var(--border);
-  box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;
-  transition: box-shadow .15s, transform .15s;
-}
-.card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); }
-.card.empty { opacity: .55; }
+/* card grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{background:#fff;border-radius:9px;border:1px solid var(--border);box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column;transition:.15s}
+.card:hover{box-shadow:var(--sh2);transform:translateY(-2px)}
+.card.empty{opacity:.5}
+.ch{padding:11px 13px 7px;border-left:4px solid #94a3b8}
+.cn{font-size:13px;font-weight:700}
+.cnz{font-size:10px;color:var(--muted);margin-top:1px}
+.cmeta{display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap}
+.badge{font-size:9px;font-weight:700;padding:2px 6px;border-radius:8px;color:#fff}
+.loc{font-size:10px;color:var(--muted)}
+.rk{font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;margin-right:3px}
+.rk.top{background:#fef3c7;color:#92400e}
+.rk.high{background:#dbeafe;color:#1e40af}
+.rk.mid{background:#f1f5f9;color:#475569}
+.bars{display:flex;gap:3px;margin-top:4px;align-items:center;font-size:9px;color:var(--muted)}
+.bar{flex:1;background:#e2e8f0;border-radius:2px;height:4px}
+.barfill{height:4px;border-radius:2px}
+.rnote{font-size:9px;color:var(--muted);margin-top:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:help}
+.arts{flex:1;padding:0 13px 9px}
+.ai{padding:5px 0;border-bottom:1px solid var(--border);display:flex;gap:5px;align-items:flex-start;cursor:pointer}
+.ai:last-child{border-bottom:none}
+.an{font-size:9px;color:var(--muted);min-width:12px;padding-top:1px}
+.at{font-size:12px;color:var(--blue);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.at:hover{text-decoration:underline}
+.cf{padding:6px 13px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:10px;color:var(--muted);background:#fafafa}
+.sb{font-size:9px;padding:1px 5px;border-radius:5px;background:#f1f5f9;color:#64748b}
+.sb.rss{background:#fef3c7;color:#d97706}
+.sb.goo{background:#ede9fe;color:var(--purple)}
+.noart{padding:9px 13px;font-size:11px;color:var(--muted);font-style:italic}
 
-.card-header {
-  padding: 14px 16px 10px;
-  border-left: 4px solid var(--accent, #94a3b8);
-}
-.card-name { font-size: 15px; font-weight: 700; line-height: 1.3; }
-.card-name-zh { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-.card-meta { display: flex; gap: 8px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
-.badge {
-  font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 10px;
-  color: #fff; white-space: nowrap;
-}
-.loc { font-size: 11px; color: var(--text-muted); }
+/* modal */
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center}
+.mbg.open{display:flex}
+.modal{background:#fff;border-radius:12px;padding:24px 28px;max-width:580px;width:92%;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);position:relative}
+.modal h3{font-size:16px;line-height:1.5;margin-bottom:5px}
+.msrc{font-size:11px;color:var(--muted);margin-bottom:12px}
+.mdesc{font-size:13px;line-height:1.8;color:#334155;border-left:3px solid #e2e8f0;padding-left:12px;margin-bottom:14px}
+.mlink a{font-size:12px;color:var(--blue)}
+.mclose{position:absolute;top:12px;right:14px;font-size:20px;cursor:pointer;color:#94a3b8;line-height:1}
+.mclose:hover{color:#1e293b}
 
-/* ── Article list ── */
-.articles { flex: 1; padding: 0 16px 12px; }
-.article-item {
-  padding: 7px 0; border-bottom: 1px solid var(--border);
-  display: flex; gap: 8px; align-items: flex-start;
-}
-.article-item:last-child { border-bottom: none; }
-.art-num { font-size: 10px; color: var(--text-muted); min-width: 14px; padding-top: 1px; }
-.art-link {
-  font-size: 13px; color: #2563eb; text-decoration: none; line-height: 1.4;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-}
-.art-link:hover { text-decoration: underline; color: #1d4ed8; }
+/* section styles */
+.sec-title{font-size:15px;font-weight:700;color:#1e293b;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.sec-sub{font-size:12px;color:var(--muted);margin-bottom:16px}
+.empty-sec{padding:28px;text-align:center;color:var(--muted);background:#f8fafc;border-radius:9px;font-size:12px}
 
-/* ── Card footer ── */
-.card-footer {
-  padding: 8px 16px; border-top: 1px solid var(--border);
-  display: flex; justify-content: space-between; align-items: center;
-  font-size: 11px; color: var(--text-muted); background: #fafafa;
-}
-.source-badge {
-  font-size: 10px; padding: 1px 6px; border-radius: 6px;
-  background: #f1f5f9; color: #64748b;
-}
-.source-rss   { background: #fef3c7; color: #d97706; }
-.source-google{ background: #ede9fe; color: #7c3aed; }
+/* hot topics */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.tc{background:#fff;border-radius:10px;padding:18px;border:1px solid var(--border);box-shadow:var(--sh)}
+.tc h3{font-size:14px;font-weight:700;margin-bottom:7px;display:flex;align-items:center;gap:7px}
+.tnum{background:var(--blue);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.tsum{font-size:12px;color:#334155;line-height:1.7;margin-bottom:10px}
+.timpl{font-size:11px;color:#64748b;background:#f8fafc;padding:7px 10px;border-radius:6px;margin-bottom:9px}
+.ttanks{display:flex;flex-wrap:wrap;gap:4px}
+.tt{font-size:10px;background:#f1f5f9;border:1px solid var(--border);border-radius:5px;padding:1px 7px;color:#475569}
 
-/* ── Empty / loading ── */
-.empty-msg { text-align: center; padding: 40px; color: var(--text-muted); font-size: 15px; }
-#loading { text-align: center; padding: 60px 24px; color: var(--text-muted); font-size: 15px; }
-.spinner { display: inline-block; width: 28px; height: 28px; border: 3px solid var(--border);
-           border-top-color: #2563eb; border-radius: 50%; animation: spin .7s linear infinite;
-           margin-bottom: 12px; }
-@keyframes spin { to { transform: rotate(360deg); } }
+/* topic tracker */
+.trk-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:16px}
+.trk-tab{padding:5px 12px;border-radius:16px;font-size:12px;border:1.5px solid var(--border);background:#fff;color:var(--muted);cursor:pointer;transition:.15s}
+.trk-tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.trk-list{display:flex;flex-direction:column;gap:9px}
+.trk-item{background:#fff;border-radius:9px;padding:12px 15px;border:1px solid var(--border);box-shadow:var(--sh);cursor:pointer;transition:.15s}
+.trk-item:hover{box-shadow:var(--sh2)}
+.trk-tank{font-size:10px;color:var(--cyan);font-weight:600;margin-bottom:3px}
+.trk-title{font-size:13px;font-weight:600;color:#1e293b;line-height:1.4}
+.trk-desc{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
-/* ── No-data card ── */
-.no-articles { padding: 12px 16px; font-size: 12px; color: var(--text-muted);
-               font-style: italic; }
+/* viewpoint compare */
+.vc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+.vc{background:#fff;border-radius:10px;padding:18px;border:1px solid var(--border);box-shadow:var(--sh)}
+.vc h3{font-size:14px;font-weight:700;margin-bottom:10px;color:#1e293b}
+.vc-row{margin-bottom:9px}
+.vc-label{font-size:10px;font-weight:700;color:var(--muted);margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px}
+.vc-text{font-size:12px;color:#334155;line-height:1.6}
+.vc-camps{display:flex;gap:8px;margin-top:8px}
+.camp{flex:1;padding:7px 10px;border-radius:7px;font-size:11px;line-height:1.5}
+.camp.hawk{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.camp.dove{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
+.camp-title{font-size:10px;font-weight:700;margin-bottom:4px}
 
-@media (max-width: 600px) {
-  .grid { padding: 12px; gap: 12px; }
-  .toolbar { padding: 10px 12px; }
-  .search-wrap input { width: 160px; }
-  header { padding: 14px 12px; }
-}
+/* policy page */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.pi{background:#fff;border-radius:9px;padding:12px 14px;margin-bottom:9px;border:1px solid var(--border);box-shadow:var(--sh);cursor:pointer;transition:.15s}
+.pi:hover{box-shadow:var(--sh2)}
+.pi-src{font-size:10px;color:var(--cyan);font-weight:600;margin-bottom:3px}
+.pi-title{font-size:12px;font-weight:600;color:#1e293b;line-height:1.4}
+.pi-date{font-size:10px;color:var(--muted);margin-top:3px}
+
+/* policy links */
+.lc{background:#fff;border-radius:9px;padding:14px;margin-bottom:10px;border:1px solid var(--border);box-shadow:var(--sh);border-left:4px solid var(--amber)}
+.lc-pol{font-size:10px;font-weight:700;color:var(--amber);margin-bottom:3px}
+.lc-pt{font-size:13px;font-weight:700;color:#1e293b;margin-bottom:5px}
+.lc-tk{font-size:11px;color:var(--cyan);margin-bottom:3px}
+.lc-rt{font-size:11px;color:var(--blue);margin-bottom:5px}
+.lc-note{font-size:11px;color:#334155;line-height:1.6;padding:7px 10px;background:#fffbeb;border-radius:6px}
+
+/* policy legacy */
+.leg{background:#fff;border-radius:10px;padding:18px;margin-bottom:12px;border:1px solid var(--border);box-shadow:var(--sh);border-top:4px solid var(--navy)}
+.leg-pol{font-size:14px;font-weight:700;color:#1e293b;margin-bottom:4px}
+.leg-date{font-size:11px;color:var(--muted);margin-bottom:10px}
+.leg-note{font-size:12px;color:#334155;line-height:1.7;margin-bottom:10px;padding:8px 12px;background:#f8fafc;border-radius:6px}
+.leg-reports h4{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.leg-ritem{font-size:12px;color:var(--blue);text-decoration:none;display:block;margin-bottom:4px}
+.leg-ritem:hover{text-decoration:underline}
+.leg-tanks{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+
+/* funding */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.fc{background:#fff;border-radius:10px;padding:18px;border:1px solid var(--border);box-shadow:var(--sh)}
+.fc-name{font-size:14px;font-weight:700;color:#1e293b;margin-bottom:4px}
+.fc-type{font-size:10px;padding:2px 7px;border-radius:6px;font-weight:600;display:inline-block;margin-bottom:9px}
+.fc-type.gov{background:#dbeafe;color:#1e40af}
+.fc-type.corp{background:#fef3c7;color:#92400e}
+.fc-type.found{background:#d1fae5;color:#065f46}
+.fc-type.mix{background:#ede9fe;color:#5b21b6}
+.fc-bars{margin-bottom:9px}
+.fc-bar-row{display:flex;align-items:center;gap:7px;margin-bottom:5px;font-size:10px;color:var(--muted)}
+.fc-bar-bg{flex:1;background:#e2e8f0;border-radius:3px;height:7px}
+.fc-bar-fill{height:7px;border-radius:3px}
+.fc-donors{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px}
+.fc-donor{font-size:10px;background:#f1f5f9;border:1px solid var(--border);border-radius:5px;padding:1px 7px;color:#475569}
+.fc-note{font-size:11px;color:#334155;line-height:1.6;padding:8px;background:#fffbdd;border-radius:6px}
+
+/* analysts */
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.ac{background:#fff;border-radius:9px;padding:14px;border:1px solid var(--border);box-shadow:var(--sh)}
+.ac-name{font-size:13px;font-weight:700;color:#1e293b;margin-bottom:2px}
+.ac-org{font-size:11px;color:var(--cyan);margin-bottom:7px}
+.ac-bio{font-size:11px;color:#334155;line-height:1.6;margin-bottom:8px}
+.ac-tags{display:flex;flex-wrap:wrap;gap:4px}
+.ac-tag{font-size:10px;background:#ede9fe;border-radius:5px;padding:1px 7px;color:#5b21b6}
+
+/* brief */
+.brief-box{background:#fff;border-radius:12px;padding:28px;border:1px solid var(--border);box-shadow:var(--sh);max-width:860px;margin:0 auto}
+.brief-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--border)}
+.brief-title{font-size:18px;font-weight:700;color:#1e293b}
+.brief-meta{font-size:12px;color:var(--muted)}
+.brief-content{font-size:14px;line-height:1.9;color:#334155;white-space:pre-wrap}
+
+/* alerts */
+.alert-item{background:#fff;border-radius:9px;padding:14px;margin-bottom:10px;border:1px solid var(--border);box-shadow:var(--sh);border-left:4px solid #ef4444}
+.alert-kw{font-size:11px;font-weight:700;color:#ef4444;margin-bottom:5px}
+.alert-cnt{font-size:11px;color:var(--muted);margin-bottom:8px}
+.alert-match{font-size:12px;color:#334155;padding:4px 0;border-bottom:1px solid var(--border);display:flex;gap:7px;align-items:flex-start;cursor:pointer}
+.alert-match:last-child{border-bottom:none}
+.alert-tk{font-size:10px;color:var(--cyan);min-width:80px;padding-top:1px}
+.alert-t{color:var(--blue);flex:1}
+.alert-t:hover{text-decoration:underline}
+
+/* spinner */
+#loading{text-align:center;padding:60px 20px;color:var(--muted)}
+.spinner{display:inline-block;width:24px;height:24px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;margin-bottom:9px}
+@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="header-icon">🏛️</div>
-  <div class="header-title">
-    <h1>美国科技智库动态</h1>
-    <p>US Tech Think Tank Monitor · 250家智库 · 自动聚合</p>
+  <div class="hicon">🏛️</div>
+  <div class="htitle">
+    <h1>美国科技智库情报平台</h1>
+    <p>US Tech Think Tank Intelligence · 250家智库 · AI自动分析</p>
   </div>
-  <div class="header-stats">
-    <div class="stat-item">
-      <div class="stat-num" id="stat-tanks">—</div>
-      <div class="stat-label">有内容智库</div>
-    </div>
-    <div class="stat-item">
-      <div class="stat-num" id="stat-articles">—</div>
-      <div class="stat-label">篇文章</div>
-    </div>
+  <div class="hstats">
+    <div><span class="snum" id="st1">—</span><span class="slbl">有内容智库</span></div>
+    <div><span class="snum" id="st2">—</span><span class="slbl">篇文章</span></div>
+    <div><span class="snum" id="st3">—</span><span class="slbl">政策动态</span></div>
+    <div><span class="snum" id="st4">—</span><span class="slbl">预警触发</span></div>
   </div>
 </header>
 
-<div class="toolbar">
-  <div class="search-wrap">
-    <span class="search-icon">🔍</span>
-    <input type="text" id="search" placeholder="搜索智库或文章…" oninput="applyFilter()">
+<nav>
+  <button class="nb active" onclick="gp('feeds',this)">📰 智库动态</button>
+  <button class="nb" onclick="gp('topics',this)">🔥 共同议题</button>
+  <button class="nb" onclick="gp('tracker',this)">🎯 议题追踪</button>
+  <button class="nb" onclick="gp('compare',this)">⚖️ 观点对比</button>
+  <button class="nb" onclick="gp('policy',this)">🏛 政策追踪</button>
+  <button class="nb" onclick="gp('links',this)">🔗 政策关联</button>
+  <button class="nb" onclick="gp('legacy',this)">📜 影响力溯源</button>
+  <button class="nb" onclick="gp('funding',this)">💰 资金图谱</button>
+  <button class="nb" onclick="gp('analysts',this)">👤 研究人员</button>
+  <button class="nb" onclick="gp('brief',this)">📋 每周简报</button>
+  <button class="nb" onclick="gp('alerts',this)">🚨 关键词预警</button>
+</nav>
+
+<div id="tbwrap">
+  <div class="toolbar">
+    <div class="sw"><span class="si">🔍</span>
+      <input type="text" id="srch" placeholder="搜索智库或文章…" oninput="filter()">
+    </div>
+    <div class="ctabs" id="ctabs">
+      <button class="ctab active" data-cat="all" onclick="setCat(this)">全部</button>
+      <button class="ctab" data-cat="tech-policy" onclick="setCat(this)">科技政策</button>
+      <button class="ctab" data-cat="ai-safety" onclick="setCat(this)">AI安全</button>
+      <button class="ctab" data-cat="university" onclick="setCat(this)">大学中心</button>
+      <button class="ctab" data-cat="general" onclick="setCat(this)">综合智库</button>
+      <button class="ctab" data-cat="government" onclick="setCat(this)">政府研究</button>
+      <button class="ctab" data-cat="science" onclick="setCat(this)">科学能源</button>
+      <button class="ctab" data-cat="digital-rights" onclick="setCat(this)">数字权利</button>
+      <button class="ctab" data-cat="cyber-defense" onclick="setCat(this)">网络防务</button>
+      <button class="ctab" data-cat="other" onclick="setCat(this)">其他</button>
+    </div>
+    <select class="sortsel" id="sortsel" onchange="filter()">
+      <option value="rank">按权威排名</option>
+      <option value="gov">按政府关联</option>
+      <option value="arts">按文章数量</option>
+    </select>
   </div>
-  <div class="filter-tabs" id="tabs">
-    <button class="tab active" data-cat="all" onclick="setTab(this)">全部</button>
-    <button class="tab" data-cat="tech-policy" onclick="setTab(this)">专注科技政策</button>
-    <button class="tab" data-cat="ai-safety" onclick="setTab(this)">AI政策与安全</button>
-    <button class="tab" data-cat="university" onclick="setTab(this)">大学中心</button>
-    <button class="tab" data-cat="general" onclick="setTab(this)">综合智库</button>
-    <button class="tab" data-cat="government" onclick="setTab(this)">政府研究</button>
-    <button class="tab" data-cat="science" onclick="setTab(this)">科学能源</button>
-    <button class="tab" data-cat="digital-rights" onclick="setTab(this)">数字权利</button>
-    <button class="tab" data-cat="cyber-defense" onclick="setTab(this)">网络防务</button>
-    <button class="tab" data-cat="other" onclick="setTab(this)">其他</button>
+  <div class="sbar">
+    <span id="sdot" class="dot w"></span>
+    <span id="stxt">加载中…</span>
+    <span id="supd"></span>
+    <span id="scnt" style="margin-left:auto"></span>
   </div>
 </div>
 
-<div class="statusbar">
-  <span id="status-dot" class="dot warn"></span>
-  <span id="status-text">加载中…</span>
-  <span id="status-updated"></span>
-  <span id="status-count" style="margin-left:auto"></span>
-</div>
+<div id="loading"><div class="spinner"></div><div>正在加载数据…</div></div>
 
-<div id="loading">
-  <div class="spinner"></div>
-  <div>正在加载智库数据…</div>
-</div>
+<div class="page show" id="p-feeds"><div class="grid" id="grid"></div></div>
+<div class="page" id="p-topics"><div id="d-topics"></div></div>
+<div class="page" id="p-tracker"><div id="d-tracker"></div></div>
+<div class="page" id="p-compare"><div id="d-compare"></div></div>
+<div class="page" id="p-policy"><div id="d-policy"></div></div>
+<div class="page" id="p-links"><div id="d-links"></div></div>
+<div class="page" id="p-legacy"><div id="d-legacy"></div></div>
+<div class="page" id="p-funding"><div id="d-funding"></div></div>
+<div class="page" id="p-analysts"><div id="d-analysts"></div></div>
+<div class="page" id="p-brief"><div id="d-brief"></div></div>
+<div class="page" id="p-alerts"><div id="d-alerts"></div></div>
 
-<div class="grid" id="grid" style="display:none"></div>
+<div class="mbg" id="mbg" onclick="cm(event)">
+  <div class="modal">
+    <span class="mclose" onclick="cm()">×</span>
+    <div class="msrc" id="ms"></div>
+    <h3 id="mt"></h3>
+    <div class="mdesc" id="md"></div>
+    <div class="mlink"><a id="ml" href="#" target="_blank" rel="noopener">阅读原文 →</a></div>
+  </div>
+</div>
 
 <script>
-// ── 分类颜色映射 ─────────────────────────────────────
-const CAT_COLOR = {
-  'tech-policy':   '#2563eb',
-  'ai-safety':     '#7c3aed',
-  'university':    '#059669',
-  'general':       '#0891b2',
-  'government':    '#d97706',
-  'science':       '#dc2626',
-  'digital-rights':'#db2777',
-  'cyber-defense': '#1e40af',
-  'other':         '#6b7280',
-};
+// ── data ─────────────────────────────────────────────
+let D={tanks:[],policy:[],hot:[],links:[],tracker:{},compare:[],brief:{},alerts:[],
+       legacyData:[],fundingData:[],analystsData:[]};
+let cat='all';
+const CC={'tech-policy':'#2563eb','ai-safety':'#7c3aed','university':'#059669',
+  'general':'#0891b2','government':'#d97706','science':'#dc2626',
+  'digital-rights':'#db2877','cyber-defense':'#1e40af','other':'#6b7280'};
+const SL={'rss':'RSS','google-site':'Google·站内','google-name':'Google·名称','none':'无','error':'失败'};
+const e=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function fd(s){
+  if(!s)return'';
+  try{const d=new Date(s),n=Date.now(),di=n-d;
+    if(isNaN(d))return s.slice(0,10);
+    if(di<3600000)return Math.floor(di/60000)+'分钟前';
+    if(di<86400000)return Math.floor(di/3600000)+'小时前';
+    if(di<2592000000)return Math.floor(di/86400000)+'天前';
+    return d.toISOString().slice(0,10);}catch{return''}}
 
-const SOURCE_LABEL = {
-  rss:          'RSS',
-  'google-site':'Google·站内',
-  'google-name':'Google·名称',
-  none:         '无内容',
-  error:        '抓取失败',
-};
-
-let allTanks = [];
-let activeCat = 'all';
-
-// ── 格式化时间 ────────────────────────────────────────
-function fmtDate(str) {
-  if (!str) return '';
-  try {
-    const d = new Date(str);
-    if (isNaN(d)) return str.slice(0, 16);
-    const now = Date.now();
-    const diff = now - d.getTime();
-    if (diff < 3600000)   return Math.floor(diff/60000) + ' 分钟前';
-    if (diff < 86400000)  return Math.floor(diff/3600000) + ' 小时前';
-    if (diff < 2592000000)return Math.floor(diff/86400000) + ' 天前';
-    return d.toISOString().slice(0,10);
-  } catch { return ''; }
+// ── nav ───────────────────────────────────────────────
+function gp(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('p-'+id).classList.add('show');
+  btn.classList.add('active');
+  document.getElementById('tbwrap').style.display=id==='feeds'?'':'none';
 }
 
-// ── 渲染单张卡片 ──────────────────────────────────────
-function renderCard(tank) {
-  const color   = CAT_COLOR[tank.category] || '#6b7280';
-  const arts    = tank.articles || [];
-  const hasArts = arts.length > 0;
+// ── modal ─────────────────────────────────────────────
+function om(title,tz,link,desc,dz,src){
+  document.getElementById('mt').textContent=tz||title;
+  document.getElementById('ms').textContent=src;
+  document.getElementById('md').textContent=dz||desc||'（暂无摘要）';
+  document.getElementById('ml').href=link;
+  document.getElementById('mbg').classList.add('open');
+}
+function cm(ev){if(!ev||ev.target===document.getElementById('mbg'))document.getElementById('mbg').classList.remove('open')}
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')cm()});
 
-  const artHTML = hasArts
-    ? arts.map((a, i) => `
-        <div class="article-item">
-          <span class="art-num">${i+1}</span>
-          <a class="art-link" href="${escHtml(a.link)}" target="_blank" rel="noopener">
-            ${escHtml(a.title_zh || a.title)}
-          </a>
-        </div>`).join('')
-    : '<div class="no-articles">暂无文章（本次抓取未获取到内容）</div>';
+// ── card ──────────────────────────────────────────────
+function rkBadge(t){
+  const r=t.rank||999;
+  const cl=r<=10?'top':r<=50?'high':'mid';
+  return`<span class="rk ${cl}">${r<=10?'★ ':r<=50?'▲ '}'#${r}</span>`;
+}
+function bars(t){
+  const a=t.authority||5,g=t.gov_ties||5;
+  return`<div class="bars">
+    <span>影响</span>
+    <div class="bar"><div class="barfill" style="width:${a*10}%;background:#2563eb"></div></div>
+    <span>${a}</span>
+    <span style="margin-left:5px">政府</span>
+    <div class="bar"><div class="barfill" style="width:${g*10}%;background:#d97706"></div></div>
+    <span>${g}</span>
+  </div>`;
+}
+function mkCard(t){
+  const col=CC[t.category]||'#6b7280';
+  const arts=t.articles||[];
+  const ahtml=arts.length?arts.map((a,i)=>`
+    <div class="ai" onclick="om(${JSON.stringify(a.title)},${JSON.stringify(a.title_zh||'')},
+      ${JSON.stringify(a.link)},${JSON.stringify(a.description||'')},
+      ${JSON.stringify(a.desc_zh||'')},${JSON.stringify(t.name_zh||t.name)})">
+      <span class="an">${i+1}</span>
+      <span class="at">${e(a.title_zh||a.title)}</span>
+    </div>`).join(''):'<div class="noart">暂无文章</div>';
+  const sc=t.source==='rss'?'rss':t.source&&t.source.startsWith('google')?'goo':'';
+  return`<div class="card${arts.length?'':' empty'}" data-cat="${t.category}">
+    <div class="ch" style="border-left-color:${col}">
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+        ${rkBadge(t)}<span class="cn">${e(t.name)}</span>
+      </div>
+      ${t.name_zh&&t.name_zh!==t.name?`<div class="cnz">${e(t.name_zh)}</div>`:''}
+      <div class="cmeta">
+        <span class="badge" style="background:${col}">${e(t.category_zh)}</span>
+        <span class="loc">📍${e(t.location)}</span>
+      </div>
+      ${bars(t)}
+      ${t.rank_note?`<div class="rnote" title="${e(t.rank_note)}">ℹ️ ${e(t.rank_note)}</div>`:''}
+    </div>
+    <div class="arts">${ahtml}</div>
+    <div class="cf">
+      <span>${arts.length?'最新：'+fd(arts[0].pubDate):''}</span>
+      <span class="sb ${sc}">${SL[t.source]||t.source}</span>
+    </div>
+  </div>`;
+}
 
-  const latestDate = arts.length ? fmtDate(arts[0].pubDate) : '';
-  const srcCls = tank.source === 'rss' ? 'source-rss'
-               : tank.source.startsWith('google') ? 'source-google' : '';
-  const srcLabel = SOURCE_LABEL[tank.source] || tank.source;
+// ── filter (feeds) ────────────────────────────────────
+function filter(){
+  const q=document.getElementById('srch').value.toLowerCase().trim();
+  const s=document.getElementById('sortsel').value;
+  let vis=D.tanks.filter(t=>{
+    if(cat!=='all'&&t.category!==cat)return false;
+    if(!q)return true;
+    const h=(t.name+' '+t.name_zh+' '+t.location).toLowerCase();
+    const at=(t.articles||[]).map(a=>a.title_zh||a.title).join(' ').toLowerCase();
+    return h.includes(q)||at.includes(q);
+  });
+  vis.sort((a,b)=>{
+    if(s==='rank')return(a.rank||999)-(b.rank||999);
+    if(s==='gov')return(b.gov_ties||0)-(a.gov_ties||0);
+    return(b.articles||[]).length-(a.articles||[]).length;
+  });
+  document.getElementById('scnt').textContent=`显示${vis.length}/${D.tanks.length}家`;
+  document.getElementById('grid').innerHTML=vis.length?vis.map(mkCard).join('')
+    :'<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)">没有匹配的智库</div>';
+}
+function setCat(el){
+  document.querySelectorAll('.ctab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');cat=el.dataset.cat;filter();
+}
 
-  return `
-    <div class="card${hasArts ? '' : ' empty'}"
-         data-cat="${tank.category}"
-         data-name="${(tank.name + ' ' + tank.name_zh).toLowerCase()}">
-      <div class="card-header" style="border-left-color:${color}">
-        <div class="card-name">${escHtml(tank.name)}</div>
-        ${tank.name_zh !== tank.name ? `<div class="card-name-zh">${escHtml(tank.name_zh)}</div>` : ''}
-        <div class="card-meta">
-          <span class="badge" style="background:${color}">${escHtml(tank.category_zh)}</span>
-          <span class="loc">📍 ${escHtml(tank.location)}</span>
+// ── render hot topics ─────────────────────────────────
+function renderTopics(){
+  const el=document.getElementById('d-topics');
+  if(!D.hot.length){el.innerHTML='<div class="empty-sec">运行一次 Actions 后自动生成</div>';return}
+  el.innerHTML=`<div class="sec-sub">本轮 ${D.hot.length} 个共同热点议题 · AI自动归纳</div>
+  <div class="tgrid">${D.hot.map((t,i)=>`
+    <div class="tc">
+      <h3><span class="tnum">${i+1}</span>${e(t.topic)}</h3>
+      <div class="tsum">${e(t.summary)}</div>
+      ${t.policy_implication?`<div class="timpl">📋 政策含义：${e(t.policy_implication)}</div>`:''}
+      <div class="ttanks">${(t.tanks||[]).map(tk=>`<span class="tt">${e(tk)}</span>`).join('')}</div>
+    </div>`).join('')}</div>`;
+}
+
+// ── render topic tracker ──────────────────────────────
+let trkCur='';
+function renderTracker(){
+  const el=document.getElementById('d-tracker');
+  const tr=D.tracker;
+  if(!Object.keys(tr).length){el.innerHTML='<div class="empty-sec">运行一次 Actions 后自动生成</div>';return}
+  const topicNames=Object.keys(tr);
+  trkCur=trkCur||topicNames[0];
+  const topicLabels={'AI regulation':'AI监管','semiconductor export control':'半导体出口管制',
+    'AI safety':'AI安全','China tech competition':'中美科技竞争',
+    'autonomous weapons':'自主武器','data privacy':'数据隐私',
+    'quantum computing':'量子计算','biotech biosecurity':'生物技术安全',
+    'energy innovation':'能源创新','disinformation':'虚假信息',
+    'cyber security':'网络安全','AI governance':'AI治理','other':'其他'};
+  el.innerHTML=`
+    <div class="sec-sub">选择议题查看相关智库文章</div>
+    <div class="trk-tabs">${topicNames.map(t=>`
+      <button class="trk-tab${t===trkCur?' active':''}" onclick="switchTrk('${t}',this)">${e(topicLabels[t]||t)} (${tr[t].length})</button>`).join('')}
+    </div>
+    <div class="trk-list" id="trk-list">${renderTrkList(tr[trkCur])}</div>`;
+}
+function renderTrkList(items){
+  if(!items||!items.length)return'<div class="empty-sec">暂无文章</div>';
+  return items.map(a=>`
+    <div class="trk-item" onclick="om(${JSON.stringify(a.title||'')},${JSON.stringify(a.title||'')},
+      ${JSON.stringify(a.link||'')},${JSON.stringify(a.desc||'')},${JSON.stringify(a.desc||'')},
+      ${JSON.stringify(a.tank_zh||a.tank||'')})">
+      <div class="trk-tank">${e(a.tank_zh||a.tank)}</div>
+      <div class="trk-title">${e(a.title)}</div>
+      ${a.desc?`<div class="trk-desc">${e(a.desc)}</div>`:''}
+    </div>`).join('');
+}
+function switchTrk(topic,btn){
+  trkCur=topic;
+  document.querySelectorAll('.trk-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('trk-list').innerHTML=renderTrkList(D.tracker[topic]);
+}
+
+// ── render viewpoint compare ──────────────────────────
+function renderCompare(){
+  const el=document.getElementById('d-compare');
+  if(!D.compare.length){el.innerHTML='<div class="empty-sec">运行一次 Actions 后自动生成</div>';return}
+  el.innerHTML=`<div class="sec-sub">顶级智库在核心议题上的立场对比 · AI自动分析</div>
+  <div class="vc-grid">${D.compare.map(c=>`
+    <div class="vc">
+      <h3>⚖️ ${e(c.issue)}</h3>
+      <div class="vc-row"><div class="vc-label">共识</div><div class="vc-text">${e(c.consensus)}</div></div>
+      <div class="vc-row"><div class="vc-label">分歧</div><div class="vc-text">${e(c.divergence)}</div></div>
+      <div class="vc-camps">
+        <div class="camp hawk"><div class="camp-title">🦅 强硬派</div>${(c.hawks||[]).map(t=>`<div>${e(t)}</div>`).join('')}</div>
+        <div class="camp dove"><div class="camp-title">🕊️ 温和派</div>${(c.doves||[]).map(t=>`<div>${e(t)}</div>`).join('')}</div>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+// ── render policy ─────────────────────────────────────
+function renderPolicy(){
+  const el=document.getElementById('d-policy');
+  if(!D.policy.length){el.innerHTML='<div class="empty-sec">运行一次 Actions 后自动抓取</div>';return}
+  const groups={};
+  for(const p of D.policy){const k=p.source_zh||p.source||'其他';if(!groups[k])groups[k]=[];groups[k].push(p)}
+  el.innerHTML=`<div class="pgrid">${Object.entries(groups).map(([src,items])=>`
+    <div>
+      <div class="sec-title">🏛 ${e(src)}</div>
+      ${items.slice(0,6).map(p=>`
+        <div class="pi" onclick="om(${JSON.stringify(p.title)},${JSON.stringify(p.title_zh||'')},
+          ${JSON.stringify(p.link)},${JSON.stringify(p.description||'')},
+          ${JSON.stringify(p.desc_zh||'')},${JSON.stringify(p.source_zh||p.source)})">
+          <div class="pi-src">${e(p.source_zh||p.source)}</div>
+          <div class="pi-title">${e(p.title_zh||p.title)}</div>
+          <div class="pi-date">${fd(p.pubDate)}</div>
+        </div>`).join('')}
+    </div>`).join('')}</div>`;
+}
+
+// ── render policy links ───────────────────────────────
+function renderLinks(){
+  const el=document.getElementById('d-links');
+  if(!D.links.length){el.innerHTML='<div class="empty-sec">运行一次 Actions 后自动生成</div>';return}
+  el.innerHTML=`<div class="sec-sub">找到 ${D.links.length} 条政策与智库报告关联 · AI自动分析</div>
+  <div style="max-width:900px">${D.links.map(l=>`
+    <div class="lc">
+      <div class="lc-pol">📋 ${e(l.policy_id)} · 政府政策</div>
+      <div class="lc-pt">${e(l.policy_title)}</div>
+      <div class="lc-tk">🏛 关联智库：${e(l.tank)}</div>
+      <div class="lc-rt">📄 相关报告：${e(l.report_title)}</div>
+      <div class="lc-note">🔗 关联要点：${e(l.link_note)}</div>
+    </div>`).join('')}</div>`;
+}
+
+// ── render legacy ─────────────────────────────────────
+function renderLegacy(){
+  const el=document.getElementById('d-legacy');
+  const data=D.legacyData;
+  if(!data||!data.length){el.innerHTML='<div class="empty-sec">正在加载影响力溯源数据…</div>';
+    fetch('scripts/policy_legacy.json').then(r=>r.json()).then(d=>{D.legacyData=d;renderLegacy()}).catch(()=>{});return}
+  const typeLabel={'legislation':'立法','executive_order':'行政令','regulation':'监管规则','nsd':'国家安全指令'};
+  el.innerHTML=`<div class="sec-sub">政策出台前，哪些智库报告为其铺路 · 静态数据库</div>
+  ${data.map(p=>`
+    <div class="leg">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <span style="font-size:10px;padding:2px 7px;border-radius:6px;background:#dbeafe;color:#1e40af;font-weight:700">${typeLabel[p.type]||p.type}</span>
+        <span style="font-size:11px;color:var(--muted)">${p.date}</span>
+      </div>
+      <div class="leg-pol">${e(p.policy_zh||p.policy)}</div>
+      <div class="leg-note">${e(p.note)}</div>
+      ${p.reports&&p.reports.length?`<div class="leg-reports">
+        <h4>铺路报告</h4>
+        ${p.reports.map(r=>`<a class="leg-ritem" href="${e(r.url||'#')}" target="_blank" rel="noopener">
+          【${e(r.tank)}·${r.year}】${e(r.title)}</a>`).join('')}
+      </div>`:''}
+      <div class="leg-tanks">${(p.tanks||[]).map(t=>`<span class="tt">${e(t)}</span>`).join('')}</div>
+    </div>`).join('')}`;
+}
+
+// ── render funding ────────────────────────────────────
+function renderFunding(){
+  const el=document.getElementById('d-funding');
+  const data=D.fundingData;
+  if(!data||!data.length){el.innerHTML='<div class="empty-sec">正在加载资金数据…</div>';
+    fetch('scripts/funding.json').then(r=>r.json()).then(d=>{D.fundingData=d;renderFunding()}).catch(()=>{});return}
+  const tl={'government_contract':'政府合同','corporate_foundation':'企业+基金会',
+    'foundation':'基金会为主','mixed':'多元资金','individual_foundation':'个人+基金会',
+    'university_mixed':'大学+混合','corporate':'企业为主','individual':'个人捐赠'};
+  el.innerHTML=`<div class="sec-sub">各智库资金来源 · 影响报告立场的关键因素 · 数据来源：990表/年报</div>
+  <div class="fgrid">${data.map(f=>`
+    <div class="fc">
+      <div class="fc-name">${e(f.name)}</div>
+      <span class="fc-type ${f.funding_type&&f.funding_type.startsWith('gov')?'gov':f.funding_type&&f.funding_type.includes('corp')?'corp':f.funding_type==='foundation'||f.funding_type==='individual_foundation'?'found':'mix'}">${tl[f.funding_type]||f.funding_type}</span>
+      <div class="fc-bars">
+        <div class="fc-bar-row"><span style="min-width:60px">政府</span>
+          <div class="fc-bar-bg"><div class="fc-bar-fill" style="width:${f.gov_pct}%;background:#1e40af"></div></div>
+          <span style="min-width:30px;text-align:right">${f.gov_pct}%</span></div>
+        <div class="fc-bar-row"><span style="min-width:60px">企业</span>
+          <div class="fc-bar-bg"><div class="fc-bar-fill" style="width:${f.corp_pct}%;background:#d97706"></div></div>
+          <span style="min-width:30px;text-align:right">${f.corp_pct}%</span></div>
+        <div class="fc-bar-row"><span style="min-width:60px">基金会</span>
+          <div class="fc-bar-bg"><div class="fc-bar-fill" style="width:${f.found_pct}%;background:#059669"></div></div>
+          <span style="min-width:30px;text-align:right">${f.found_pct}%</span></div>
+      </div>
+      <div class="fc-donors">${(f.major_donors||[]).map(d=>`<span class="fc-donor">${e(d)}</span>`).join('')}</div>
+      <div class="fc-note">${e(f.note)}</div>
+    </div>`).join('')}</div>`;
+}
+
+// ── render analysts ───────────────────────────────────
+function renderAnalysts(){
+  const el=document.getElementById('d-analysts');
+  const data=D.analystsData;
+  if(!data||!data.length){el.innerHTML='<div class="empty-sec">正在加载…</div>';
+    fetch('scripts/analysts.json').then(r=>r.json()).then(d=>{D.analystsData=d;renderAnalysts()}).catch(()=>{});return}
+  el.innerHTML=`<div class="sec-sub">核心研究员数据库 · 按机构+专长检索</div>
+  <div class="agrid">${data.map(a=>`
+    <div class="ac">
+      <div class="ac-name">${e(a.name)}</div>
+      <div class="ac-org">🏛 ${e(a.org_zh||a.org)}</div>
+      <div class="ac-bio">${e(a.bio)}</div>
+      <div class="ac-tags">${(a.focus||[]).map(f=>`<span class="ac-tag">${e(f)}</span>`).join('')}</div>
+    </div>`).join('')}</div>`;
+}
+
+// ── render brief ──────────────────────────────────────
+function renderBrief(){
+  const el=document.getElementById('d-brief');
+  const b=D.brief;
+  if(!b||!b.content){el.innerHTML='<div class="empty-sec">运行一次 Actions 后自动生成（每周一生成）</div>';return}
+  el.innerHTML=`<div class="brief-box">
+    <div class="brief-header">
+      <div>
+        <div class="brief-title">📋 美国科技智库情报周报</div>
+        <div class="brief-meta">第 ${b.week||'—'} 周 · ${b.date||''} ·
+          ${b.stats?`${b.stats.tanks}家智库有更新，共${b.stats.articles}篇文章`:''}
         </div>
       </div>
-      <div class="articles">${artHTML}</div>
-      <div class="card-footer">
-        <span>${latestDate ? '最新：' + latestDate : ''}</span>
-        <span class="source-badge ${srcCls}">${srcLabel}</span>
-      </div>
-    </div>`;
+    </div>
+    <div class="brief-content">${e(b.content)}</div>
+  </div>`;
 }
 
-function escHtml(s) {
-  if (!s) return '';
-  return String(s)
-    .replace(/&/g,'&amp;')
-    .replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;')
-    .replace(/"/g,'&quot;');
+// ── render alerts ─────────────────────────────────────
+function renderAlerts(){
+  const el=document.getElementById('d-alerts');
+  if(!D.alerts||!D.alerts.length){
+    el.innerHTML='<div class="empty-sec">本轮未触发预警，或尚未运行 Actions</div>';return}
+  el.innerHTML=`<div class="sec-sub">本轮预警触发：${D.alerts.length} 个关键词有新内容</div>
+  ${D.alerts.map(a=>`
+    <div class="alert-item">
+      <div class="alert-kw">🚨 ${e(a.keyword_zh||a.keyword)}</div>
+      <div class="alert-cnt">本轮命中 ${a.count} 条</div>
+      ${(a.matches||[]).map(m=>`
+        <div class="alert-match" onclick="window.open('${e(m.link)}','_blank')">
+          <span class="alert-tk">${e(m.tank_zh||m.tank)}</span>
+          <span class="alert-t">${e(m.title)}</span>
+        </div>`).join('')}
+    </div>`).join('')}`;
 }
 
-// ── 过滤 + 渲染 ───────────────────────────────────────
-function applyFilter() {
-  const q   = document.getElementById('search').value.toLowerCase().trim();
-  const grid = document.getElementById('grid');
+// ── load ──────────────────────────────────────────────
+async function load(){
+  try{
+    const res=await fetch('feeds.json',{cache:'no-cache'});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const data=await res.json();
+    D.tanks=data.tanks||[];
+    D.policy=data.policy_items||[];
+    D.hot=data.hot_topics||[];
+    D.links=data.policy_links||[];
+    D.tracker=data.topic_tracker||{};
+    D.compare=data.viewpoint_compare||[];
+    D.brief=data.weekly_brief||{};
+    D.alerts=data.alerts||[];
 
-  const visible = allTanks.filter(t => {
-    const catOk = activeCat === 'all' || t.category === activeCat;
-    if (!catOk) return false;
-    if (!q) return true;
-    const haystack = (t.name + ' ' + t.name_zh + ' ' + t.location).toLowerCase();
-    const artText  = (t.articles || []).map(a => a.title).join(' ').toLowerCase();
-    return haystack.includes(q) || artText.includes(q);
-  });
+    const totalArts=D.tanks.reduce((s,t)=>s+(t.articles||[]).length,0);
+    const withArts=D.tanks.filter(t=>(t.articles||[]).length>0).length;
+    document.getElementById('st1').textContent=withArts;
+    document.getElementById('st2').textContent=totalArts;
+    document.getElementById('st3').textContent=D.policy.length;
+    document.getElementById('st4').textContent=D.alerts.length;
 
-  document.getElementById('status-count').textContent =
-    `显示 ${visible.length} / ${allTanks.length} 家`;
+    document.getElementById('sdot').className='dot';
+    document.getElementById('stxt').textContent='数据来自 feeds.json';
+    if(data.updated)document.getElementById('supd').textContent=
+      '更新于 '+data.updated.replace('T',' ').replace('Z',' UTC');
 
-  if (visible.length === 0) {
-    grid.innerHTML = `<div class="empty-msg" style="grid-column:1/-1">
-      没有匹配的智库，请换个关键词。</div>`;
-    return;
-  }
-
-  // 有文章的排前面，再按类别分组
-  const sorted = [...visible].sort((a, b) => {
-    const ha = (a.articles||[]).length > 0 ? 0 : 1;
-    const hb = (b.articles||[]).length > 0 ? 0 : 1;
-    if (ha !== hb) return ha - hb;
-    return a.category.localeCompare(b.category);
-  });
-
-  grid.innerHTML = sorted.map(renderCard).join('');
-}
-
-function setTab(el) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
-  activeCat = el.dataset.cat;
-  applyFilter();
-}
-
-// ── 加载 feeds.json ───────────────────────────────────
-async function loadFeeds() {
-  const dot  = document.getElementById('status-dot');
-  const txt  = document.getElementById('status-text');
-  const upd  = document.getElementById('status-updated');
-  const grid = document.getElementById('grid');
-  const load = document.getElementById('loading');
-
-  try {
-    const res  = await fetch('feeds.json', { cache: 'no-cache' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-
-    allTanks = data.tanks || [];
-
-    const totalArts = allTanks.reduce((s, t) => s + (t.articles||[]).length, 0);
-    const withArts  = allTanks.filter(t => (t.articles||[]).length > 0).length;
-
-    document.getElementById('stat-tanks').textContent    = withArts;
-    document.getElementById('stat-articles').textContent = totalArts;
-
-    dot.className = 'dot';
-    txt.textContent = `数据来自 feeds.json`;
-    if (data.updated) {
-      upd.textContent = '更新于 ' + data.updated.replace('T',' ').replace('Z',' UTC');
-    }
-
-    load.style.display = 'none';
-    grid.style.display = 'grid';
-    applyFilter();
-
-  } catch (err) {
-    dot.className = 'dot err';
-    txt.textContent = '无法加载 feeds.json（' + err.message + '）';
-    load.innerHTML  = `<div style="color:#ef4444">
-      ⚠️ 无法加载 feeds.json。<br><br>
-      如果您是直接双击打开 HTML 文件，请用本地服务器（<code>python -m http.server 8000</code>）。<br>
-      如果已部署到 GitHub Pages，请先运行一次 Actions 生成 feeds.json。
-    </div>`;
+    document.getElementById('loading').style.display='none';
+    document.getElementById('p-feeds').style.display='block';
+    filter();
+    renderTopics();renderTracker();renderCompare();
+    renderPolicy();renderLinks();renderBrief();renderAlerts();
+    renderLegacy();renderFunding();renderAnalysts();
+  }catch(err){
+    document.getElementById('sdot').className='dot e';
+    document.getElementById('stxt').textContent='无法加载数据（'+err.message+'）';
+    document.getElementById('loading').innerHTML=`<div style="color:#ef4444;padding:20px">
+      ⚠️ 无法加载 feeds.json。如直接双击打开，请用本地服务器。</div>`;
   }
 }
-
-loadFeeds();
+load();
 </script>
 </body>
 </html>
