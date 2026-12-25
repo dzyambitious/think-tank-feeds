@@ -1,0 +1,22 @@
+[
+  {"name":"Gregory C. Allen","org":"CSIS","org_zh":"战略与国际研究中心","focus":["AI政策","军事AI","中美科技竞争"],"twitter":"","bio":"CSIS人工智能治理项目主任，前国防部AI顾问"},
+  {"name":"Marietje Schaake","org":"Stanford HAI","org_zh":"斯坦福以人为本AI研究院","focus":["AI监管","科技民主","平台治理"],"twitter":"","bio":"国际政策主任，前欧洲议会议员"},
+  {"name":"Ben Buchanan","org":"Georgetown CSET","org_zh":"安全与新兴技术中心","focus":["AI与国家安全","网络冲突","半导体"],"twitter":"","bio":"前白宫AI政策顾问"},
+  {"name":"Paul Scharre","org":"CNAS","org_zh":"新美国安全中心","focus":["自主武器","军事AI","AI治理"],"twitter":"","bio":"执行副总裁，《无人军队》作者，前国防部官员"},
+  {"name":"Helen Toner","org":"Georgetown CSET","org_zh":"安全与新兴技术中心","focus":["AI战略","中美AI竞争","AI安全"],"twitter":"","bio":"战略与基础研究主任，前OpenAI董事会成员"},
+  {"name":"Alondra Nelson","org":"SSRC","org_zh":"社会科学研究理事会","focus":["AI公平","科技政策","基因技术"],"twitter":"","bio":"前白宫科技政策办公室代理主任"},
+  {"name":"Rem Darbinyan","org":"CNAS","org_zh":"新美国安全中心","focus":["新兴技术","国防创新"],"twitter":"","bio":"技术与国家安全项目研究员"},
+  {"name":"Lynne Weil","org":"FAS","org_zh":"美国科学家联合会","focus":["科学政策","核安全","新兴技术"],"twitter":"","bio":"FAS政策副总裁"},
+  {"name":"Alex Engler","org":"Brookings","org_zh":"布鲁金斯学会","focus":["AI治理","算法问责","数字政策"],"twitter":"","bio":"布鲁金斯AI与新兴技术倡议研究员"},
+  {"name":"Darrell West","org":"Brookings","org_zh":"布鲁金斯学会","focus":["数字政策","AI监管","平台治理"],"twitter":"","bio":"技术创新中心主任"},
+  {"name":"Michael Horowitz","org":"Penn PRICFAC","org_zh":"宾夕法尼亚大学","focus":["军事AI","自主武器","国防创新"],"twitter":"","bio":"前国防部副助理部长（新兴能力）"},
+  {"name":"Meredith Whittaker","org":"Signal","org_zh":"Signal基金会","focus":["AI权力","监控","平台责任"],"twitter":"","bio":"AI Now Institute联合创始人"},
+  {"name":"Tim Hwang","org":"CDT","org_zh":"民主与技术中心","focus":["AI政策","算法系统","数字广告"],"twitter":"","bio":"联邦AI政策研究员"},
+  {"name":"Nita Farahany","org":"Duke","org_zh":"杜克大学","focus":["神经技术","生命伦理","AI与认知自由"],"twitter":"","bio":"法学教授，《脑力之战》作者"},
+  {"name":"Chris Meserole","org":"Brookings","org_zh":"布鲁金斯学会","focus":["AI与威权主义","监控出口","中东科技"],"twitter":"","bio":"人工智能与新兴技术研究员"},
+  {"name":"Katerina Sedova","org":"Georgetown CSET","org_zh":"安全与新兴技术中心","focus":["虚假信息","AI生成内容","影响力行动"],"twitter":"","bio":"技术与民主研究员"},
+  {"name":"Ashwin Acharya","org":"Georgetown CSET","org_zh":"安全与新兴技术中心","focus":["半导体","供应链","出口管制"],"twitter":"","bio":"技术与安全分析师"},
+  {"name":"Dewey Murdick","org":"Georgetown CSET","org_zh":"安全与新兴技术中心","focus":["AI研究趋势","量子计算","科学政策"],"twitter":"","bio":"执行主任"},
+  {"name":"Samuel Brannen","org":"CSIS","org_zh":"战略与国际研究中心","focus":["新兴技术","国防战略","战略预见"],"twitter":"","bio":"战略与国际研究中心高级研究员"},
+  {"name":"Josh Cowls","org":"Oxford Internet Institute","org_zh":"牛津互联网研究所","focus":["AI伦理","数字政策","平台研究"],"twitter":"","bio":"AI伦理研究员"}
+]

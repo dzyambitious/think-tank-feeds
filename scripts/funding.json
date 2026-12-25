@@ -1,0 +1,22 @@
+[
+  {"id":1,"name":"ITIF","funding_type":"corporate_foundation","gov_pct":5,"corp_pct":60,"found_pct":35,"major_donors":["Google","Microsoft","Amazon","IBM","Comcast"],"note":"主要由科技企业资助，立场偏向创新友好、反过度监管"},
+  {"id":4,"name":"SCSP","funding_type":"foundation_individual","gov_pct":0,"corp_pct":20,"found_pct":80,"major_donors":["Eric Schmidt","Open Philanthropy"],"note":"Schmidt资助，立场鲜明支持美国科技竞争力"},
+  {"id":5,"name":"FAS","funding_type":"foundation","gov_pct":10,"corp_pct":5,"found_pct":85,"major_donors":["Open Philanthropy","MacArthur Foundation"],"note":"独立性较强，科学政策立场较中立"},
+  {"id":28,"name":"CSET","funding_type":"foundation","gov_pct":5,"corp_pct":5,"found_pct":90,"major_donors":["Open Philanthropy"],"note":"Open Philanthropy主要资助，EA圈影响力大，关注长期AI安全"},
+  {"id":41,"name":"RAND","funding_type":"government","gov_pct":80,"corp_pct":10,"found_pct":10,"major_donors":["DoD","DARPA","ODNI"],"note":"FFRDC，绝大部分来自政府合同，报告倾向支持政府政策需求"},
+  {"id":42,"name":"CSIS","funding_type":"mixed","gov_pct":15,"corp_pct":40,"found_pct":45,"major_donors":["Northrop Grumman","Boeing","Lockheed","DARPA"],"note":"防务企业资助占比大，立场偏向强硬对华、维持军事优势"},
+  {"id":43,"name":"CNAS","funding_type":"mixed","gov_pct":20,"corp_pct":35,"found_pct":45,"major_donors":["Palantir","Booz Allen","DHS"],"note":"国防科技公司资助，立场支持军事AI与自主武器发展"},
+  {"id":44,"name":"Brookings","funding_type":"mixed","gov_pct":5,"corp_pct":35,"found_pct":60,"major_donors":["Bill & Melinda Gates Foundation","JPMorgan","Google","Qatar"],"note":"资金多元，整体偏自由国际主义，部分研究受企业影响"},
+  {"id":45,"name":"Carnegie Endowment","funding_type":"foundation","gov_pct":5,"corp_pct":10,"found_pct":85,"major_donors":["Carnegie Corporation","MacArthur Foundation"],"note":"传统基金会资助，立场较中立，核政策与科技外交权威"},
+  {"id":46,"name":"Atlantic Council","funding_type":"mixed","gov_pct":10,"corp_pct":50,"found_pct":40,"major_donors":["NATO","UAE","Google","Microsoft","Raytheon"],"note":"资金来源争议较大，含外国政府资助，跨大西洋立场鲜明"},
+  {"id":47,"name":"CFR","funding_type":"mixed","gov_pct":5,"corp_pct":40,"found_pct":55,"major_donors":["Goldman Sachs","JPMorgan","McKinsey","Gates Foundation"],"note":"金融精英资助为主，立场代表建制派国际主义"},
+  {"id":48,"name":"AEI","funding_type":"foundation_corporate","gov_pct":2,"corp_pct":40,"found_pct":58,"major_donors":["Koch Brothers","Walton Family","Goldman Sachs"],"note":"保守派基金会资助，立场亲市场、反监管、鹰派对华"},
+  {"id":49,"name":"Heritage Foundation","funding_type":"foundation_individual","gov_pct":1,"corp_pct":20,"found_pct":79,"major_donors":["Koch Brothers","Richard Mellon Scaife","Bradley Foundation"],"note":"保守派旗舰，特朗普政府Project 2025主要来源"},
+  {"id":50,"name":"Cato Institute","funding_type":"foundation","gov_pct":1,"corp_pct":15,"found_pct":84,"major_donors":["Koch Brothers","libertarian foundations"],"note":"自由意志主义，Koch兄弟资助，立场反政府干预、反监管"},
+  {"id":20,"name":"CAIS","funding_type":"foundation","gov_pct":2,"corp_pct":5,"found_pct":93,"major_donors":["Open Philanthropy","Survival and Flourishing Fund"],"note":"EA圈资助，专注极端AI风险，立场支持强监管和暂停高危研究"},
+  {"id":72,"name":"Future of Life Institute","funding_type":"foundation_individual","gov_pct":1,"corp_pct":5,"found_pct":94,"major_donors":["Elon Musk(历史)","Open Philanthropy","Skoll Foundation"],"note":"AI存在性风险倡导，马斯克早期资助后撤出，EA圈为主"},
+  {"id":22,"name":"Partnership on AI","funding_type":"corporate","gov_pct":5,"corp_pct":85,"found_pct":10,"major_donors":["Google","Microsoft","Apple","Amazon","Meta"],"note":"行业自律组织，大科技公司联合资助，立场偏向行业自治而非政府监管"},
+  {"id":90,"name":"EFF","funding_type":"individual_foundation","gov_pct":0,"corp_pct":5,"found_pct":95,"major_donors":["Individual donors","Ford Foundation"],"note":"会员制，独立性最强，立场鲜明支持隐私权和反监控"},
+  {"id":29,"name":"Stanford HAI","funding_type":"university_mixed","gov_pct":20,"corp_pct":40,"found_pct":40,"major_donors":["Google","Microsoft","NSF","Amazon"],"note":"科技公司赞助研究项目，部分研究独立性受到批评"},
+  {"id":58,"name":"Hudson Institute","funding_type":"foundation_corporate","gov_pct":5,"corp_pct":35,"found_pct":60,"major_donors":["Pfizer","Microsoft","Taiwan government","UAE"],"note":"保守派，部分外国政府资助，对华鹰派立场鲜明"}
+]

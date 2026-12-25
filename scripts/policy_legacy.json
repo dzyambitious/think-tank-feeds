@@ -1,0 +1,64 @@
+[
+  {
+    "policy":"CHIPS and Science Act (2022)",
+    "policy_zh":"《芯片与科学法案》（2022）",
+    "type":"legislation",
+    "date":"2022-08-09",
+    "tanks":["CSET","ITIF","CSIS","Brookings","SIA","PIIE"],
+    "reports":[
+      {"title":"Choking Off China's Access to the Future of AI","tank":"CSET","year":2022,"url":"https://cset.georgetown.edu/publication/choking-off-chinas-access-to-the-future-of-ai/"},
+      {"title":"The Case for a Strong Semiconductor Industry Policy","tank":"ITIF","year":2021,"url":"https://itif.org/publications/2021/06/14/case-strong-us-semiconductor-industry-policy/"},
+      {"title":"Competing in Chips","tank":"CSIS","year":2021,"url":"https://www.csis.org/analysis/competing-chips"}
+    ],
+    "note":"CSET 2022年报告直接被国会引用，ITIF持续倡导多年，CSIS提供政策路径设计"
+  },
+  {
+    "policy":"Executive Order on AI Safety (Oct 2023)",
+    "policy_zh":"《AI安全行政令》（2023年10月）",
+    "type":"executive_order",
+    "date":"2023-10-30",
+    "tanks":["Brookings","CNAS","Stanford HAI","CSET","Georgetown"],
+    "reports":[
+      {"title":"Governing Artificial Intelligence: Upholding Human Rights & Dignity","tank":"Brookings","year":2023,"url":"https://www.brookings.edu/research/governing-artificial-intelligence/"},
+      {"title":"AI Safety Needs Social Scientists","tank":"Brookings","year":2023,"url":""},
+      {"title":"Power and Progress: Our Thousand-Year Struggle Over Technology and Prosperity","tank":"MIT","year":2023,"url":""}
+    ],
+    "note":"行政令中'dual-use foundation models'等核心概念来自Brookings和HAI的框架，红队测试要求参考CNAS报告"
+  },
+  {
+    "policy":"National Security Memorandum on AI (Oct 2024)",
+    "policy_zh":"《AI国家安全备忘录》（2024年10月）",
+    "type":"nsd",
+    "date":"2024-10-24",
+    "tanks":["CNAS","RAND","CSET","Georgetown","SCSP"],
+    "reports":[
+      {"title":"Autonomous Weapons and the Future of War","tank":"CNAS","year":2023,"url":""},
+      {"title":"An Action Plan to Increase the Cybersecurity of AI Systems","tank":"RAND","year":2024,"url":""}
+    ],
+    "note":"SCSP的战略报告直接影响国防部AI整合路径，CSET提供了出口管制技术清单建议"
+  },
+  {
+    "policy":"Export Controls on AI Chips (Oct 2022 / Oct 2023)",
+    "policy_zh":"《AI芯片出口管制规则》（2022/2023年）",
+    "type":"regulation",
+    "date":"2023-10-17",
+    "tanks":["CSET","CSIS","Georgetown","Hudson","FDD"],
+    "reports":[
+      {"title":"Maintaining the AI Chip Advantage","tank":"CSET","year":2023,"url":"https://cset.georgetown.edu/publication/maintaining-the-ai-chip-advantage/"},
+      {"title":"China's Semiconductor Ambitions","tank":"CSIS","year":2022,"url":""}
+    ],
+    "note":"CSET的技术分析为BIS提供了算力阈值计算依据，FLOP上限设计参考了Georgetown的建议"
+  },
+  {
+    "policy":"AI Executive Order Revocation (Jan 2025)",
+    "policy_zh":"特朗普撤销Biden AI行政令（2025年1月）",
+    "type":"executive_order",
+    "date":"2025-01-20",
+    "tanks":["Heritage Foundation","AFPI","AEI","Manhattan Institute"],
+    "reports":[
+      {"title":"Project 2025 AI Policy Chapter","tank":"Heritage Foundation","year":2024,"url":""},
+      {"title":"Winning the AI Race: A Blueprint for US Leadership","tank":"AFPI","year":2024,"url":""}
+    ],
+    "note":"Heritage的Project 2025直接成为特朗普政府执政蓝图，AI监管撤销条款与其建议高度吻合"
+  }
+]
