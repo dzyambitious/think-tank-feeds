@@ -8,7 +8,7 @@
 结果累积写入 archive.json，增量更新不重复。
 """
 
-import json, time, subprocess, re, argparse, xml.etree.ElementTree as ET
+import json, time, subprocess, re, argparse, xml.etree.ElementTree as ET, os, tempfile
 from pathlib import Path
 from datetime import datetime
 from urllib.parse import quote
@@ -22,6 +22,7 @@ UA          = "Mozilla/5.0 (compatible; ThinkTankArchiver/1.0)"
 DELAY       = 0.4
 TIMEOUT     = 12
 CUTOFF_YEAR = 2016
+DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
 
 # ── 有完整 sitemap 的智库配置 ─────────────────────────────
 SITEMAP_CONFIGS = {
@@ -94,8 +95,6 @@ SITEMAP_CONFIGS = {
                       "filter":["post","report","article"],"pat":r"/report/|/blog/|/\d{4}/"},
   "GMF":             {"url":"https://www.gmfus.org/sitemap.xml",
                       "filter":["post","article"],"pat":r"/\d{4}/|/article/|/publication/"},
-  "Brennan Center":  {"url":"https://www.brennancenter.org/sitemap.xml",
-                      "filter":["post","article"],"pat":r"/our-work/|/\d{4}/"},
   "NTI":             {"url":"https://www.nti.org/sitemap.xml",
                       "filter":["post","analysis","report"],"pat":r"/analysis/|/publication/|/\d{4}/"},
   "Breakthrough Institute":{"url":"https://thebreakthrough.org/sitemap.xml",
@@ -210,7 +209,63 @@ def save_archive(data):
     with open(ARCHIVE_FILE,"w",encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",",":"))
 
-# ── 爬取策略 A：sitemap ───────────────────────────────────
+# ── DeepSeek 批量翻译档案标题 ──────────────────────────────
+def translate_archive_titles(articles, batch_size=40):
+    """翻译一批档案文章标题（最多400条），失败不影响爬取结果"""
+    if not DEEPSEEK_API_KEY:
+        return articles
+    to_translate = [a for a in articles if not a.get("title_zh") and a.get("title")]
+    if not to_translate:
+        return articles
+    # 最多翻译400条
+    to_translate = to_translate[:400]
+    idx = {a["title"]: a for a in to_translate}
+
+    for start in range(0, len(to_translate), batch_size):
+        batch = to_translate[start:start+batch_size]
+        titles = [a["title"] for a in batch]
+        prompt = ("将以下英文智库文章标题翻译成简洁中文，保留专有名词，"
+                  "返回纯JSON数组，每项只含翻译后的中文字符串，顺序与输入一致，不要加序号或解释：\n"
+                  + json.dumps(titles, ensure_ascii=False))
+        payload = json.dumps({
+            "model": "deepseek-chat",
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0.2,
+            "max_tokens": 2000
+        }, ensure_ascii=False)
+        try:
+            with tempfile.NamedTemporaryFile("w", suffix=".json",
+                                            delete=False, encoding="utf-8") as f:
+                f.write(payload)
+                tmp = f.name
+            r = subprocess.run(
+                ["curl","-sS","--max-time","30",
+                 "-H","Content-Type: application/json",
+                 "-H", f"Authorization: Bearer {DEEPSEEK_API_KEY}",
+                 "-d", f"@{tmp}",
+                 "https://api.deepseek.com/chat/completions"],
+                capture_output=True, text=True, timeout=35)
+            Path(tmp).unlink(missing_ok=True)
+            if r.returncode != 0 or not r.stdout.strip():
+                continue
+            resp = json.loads(r.stdout)
+            raw = resp["choices"][0]["message"]["content"].strip()
+            # 去除 markdown 代码块
+            raw = re.sub(r'^```[^\n]*\n?', '', raw).rstrip('`').strip()
+            s = raw.find('['); e = raw.rfind(']')
+            if s == -1 or e == -1: continue
+            zh_list = json.loads(raw[s:e+1])
+            for a, zh in zip(batch, zh_list):
+                if zh and isinstance(zh, str):
+                    a["title_zh"] = zh.strip()
+            time.sleep(0.5)
+        except Exception as ex:
+            print(f"  [翻译异常:{ex}]")
+            continue
+
+    return articles
+
+
 def crawl_sitemap(tank_name, cfg, existing_urls, limit):
     candidate = []
     xml = curl(cfg["url"], 10)
@@ -288,15 +343,90 @@ def crawl_gnews(tank_name, domain, existing_urls, limit=100):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--tank", help="只爬指定智库（模糊匹配）")
-    parser.add_argument("--limit", type=int, default=500)
-    parser.add_argument("--strategy", choices=["all","sitemap","rss","gnews"], default="all")
+    parser.add_argument("--limit", type=int, default=500,
+                        help="每家目标篇数（batch模式=达标阈值；其他模式=单次上限）")
+    parser.add_argument("--strategy", choices=["all","sitemap","rss","gnews","batch"],
+                        default="all")
+    parser.add_argument("--batches", type=int, default=2,
+                        help="batch模式每次处理几家智库（默认2，约25分钟）")
     args = parser.parse_args()
 
     with open(TANKS_FILE,"r",encoding="utf-8") as f:
         all_tanks = json.load(f)
 
-    archive = load_archive()
+    archive  = load_archive()
     total_new = 0
+
+    # ── batch 模式：自动挑选未达标 sitemap 智库，每轮处理若干家 ──
+    if args.strategy == "batch":
+        target  = args.limit   # 每家目标篇数
+        per_run = args.batches # 本轮最多处理几家
+
+        todo = []
+        for tank in all_tanks:
+            name  = tank.get("name","")
+            if name not in SITEMAP_CONFIGS: continue
+            entry = archive["tanks"].get(name, {})
+            have  = len(entry.get("articles", []))
+            done  = entry.get("done", False)
+            if done or have >= target:
+                if name not in archive["tanks"]:
+                    archive["tanks"][name] = {"name": name, "articles": []}
+                archive["tanks"][name]["done"] = True
+                continue
+            todo.append(tank)
+
+        print(f"\n=== batch模式 | 目标{target}篇/家 | 待补{len(todo)}家 | 本轮{min(per_run,len(todo))}家 ===")
+        if not todo:
+            print("所有 sitemap 智库已达标！")
+            save_archive(archive)
+            return
+
+        for tank in todo[:per_run]:
+            name  = tank.get("name","")
+            entry = archive["tanks"].get(name, {"name": name, "articles": []})
+            existing_urls = {a["link"] for a in entry.get("articles",[])}
+            need  = max(target - len(existing_urls), 0)
+            print(f"\n[{name}] 已有{len(existing_urls)}篇，需新增{need}篇 → sitemap", end="", flush=True)
+            new_arts = []
+            try:
+                new_arts = crawl_sitemap(name, SITEMAP_CONFIGS[name], existing_urls, need)
+            except Exception as ex:
+                print(f" [ERR:{ex}]", end="")
+
+            if new_arts:
+                new_arts = translate_archive_titles(new_arts)
+                if name not in archive["tanks"]:
+                    archive["tanks"][name] = {"name": name, "articles": []}
+                old  = archive["tanks"][name]["articles"]
+                seen = {a["link"] for a in old}
+                added = [a for a in new_arts if a["link"] not in seen]
+                archive["tanks"][name]["articles"] = added + old
+                total_new += len(added)
+                print(f" → +{len(added)}篇")
+            else:
+                print(" → 0篇（标记 done，下次跳过）")
+                if name not in archive["tanks"]:
+                    archive["tanks"][name] = {"name": name, "articles": []}
+                archive["tanks"][name]["done"] = True
+
+            have_now = len(archive["tanks"][name]["articles"])
+            if have_now >= target:
+                archive["tanks"][name]["done"] = True
+                print(f"  ✓ {name} 已达标 {have_now}篇")
+            save_archive(archive)  # 每家完成立即保存
+
+        remaining = sum(
+            1 for t in all_tanks
+            if t.get("name","") in SITEMAP_CONFIGS
+            and not archive["tanks"].get(t.get("name",""), {}).get("done", False)
+            and len(archive["tanks"].get(t.get("name",""), {}).get("articles", [])) < target
+        )
+        print(f"\n本轮新增{total_new}篇，仍有{remaining}家未达标")
+        return
+
+    # ── 非 batch 模式（原有逻辑）──────────────────────────
+    tank_count = 0
 
     for tank in all_tanks:
         name   = tank.get("name","")
@@ -337,6 +467,8 @@ def main():
                 print(f" [ERR:{ex}]", end="")
 
         if new_arts:
+            # 翻译新文章标题
+            new_arts = translate_archive_titles(new_arts)
             if name not in archive["tanks"]:
                 archive["tanks"][name] = {"name":name,"articles":[]}
             archive["tanks"][name]["articles"] = new_arts + archive["tanks"][name]["articles"]
@@ -345,9 +477,11 @@ def main():
         else:
             print(" → 0篇")
 
-        # 每5家保存一次
-        if total_new > 0 and list(all_tanks).index(tank) % 5 == 0:
+        tank_count += 1
+        # 每处理5家智库就存一次，防超时丢失
+        if tank_count % 5 == 0 and total_new > 0:
             save_archive(archive)
+            print(f"  [已存档，累计新增{total_new}篇]")
 
     save_archive(archive)
     print(f"\n完成！新增 {total_new} 篇，总计 {archive['total']} 篇")
