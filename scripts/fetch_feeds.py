@@ -480,12 +480,34 @@ def fetch_policy():
 
 # ── 主流程 ────────────────────────────────────────────
 def main():
+    # 时间预算：留10分钟给翻译+AI分析+提交，抓取最多占40分钟
+    import time as _time
+    START_TIME = _time.time()
+    TIME_BUDGET_SECS = 40 * 60  # 40分钟给抓取
+
     with open(TANKS_FILE,"r",encoding="utf-8") as f:
         tanks=json.load(f)
     total=len(tanks);ok=0;result_tanks=[]
 
     print(f"=== 抓取 {total} 家智库 ===")
     for i,tank in enumerate(tanks,1):
+        # 超时保护：剩余时间不足时停止抓取，提交已有数据
+        elapsed = _time.time() - START_TIME
+        if elapsed > TIME_BUDGET_SECS:
+            print(f"\n⏱ 时间预算用尽（{elapsed/60:.1f}分钟），已抓{i-1}家，剩余{total-i+1}家留下轮。")
+            # 把剩余智库以空文章填入，不影响输出结构
+            for t in tanks[i-1:]:
+                result_tanks.append({
+                    "id":t.get("id"),"name":t.get("name",""),
+                    "name_zh":t.get("name_zh",""),"category":t.get("category",""),
+                    "category_zh":t.get("category_zh",""),"location":t.get("location",""),
+                    "domain":t.get("domain",""),"source":"skipped",
+                    "authority":t.get("authority",5),"gov_ties":t.get("gov_ties",5),
+                    "score":t.get("score",5.0),"rank":t.get("rank",999),
+                    "rank_note":t.get("rank_note",""),"articles":[],
+                })
+            break
+
         print(f"[{i:3}/{total}] {tank.get('name','')}",end=" ... ",flush=True)
         try: arts,source=fetch_one(tank)
         except Exception as e: arts,source=[],"error";print(f"ERR:{e}")
