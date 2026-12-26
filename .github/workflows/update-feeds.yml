@@ -2,8 +2,7 @@ name: Update feeds
 
 on:
   schedule:
-    - cron: "15 * * * *"
-    - cron: "45 * * * *"
+    - cron: "20 */3 * * *"
   workflow_dispatch:
     inputs:
       crawl_archive:
@@ -16,14 +15,29 @@ on:
         description: '每家智库最多爬取历史文章数'
         required: false
         default: '500'
+      archive_strategy:
+        description: '爬取策略：all=全部, sitemap=只爬有sitemap的, gnews=只用Google News'
+        required: false
+        default: 'all'
+        type: choice
+        options: ['all', 'sitemap', 'gnews', 'rss', 'batch']
+      archive_tank:
+        description: '只爬某家智库（留空=全部，填名字如 Brookings）'
+        required: false
+        default: ''
 
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 60   # 爬历史档案时间较长
+    timeout-minutes: 55
+    concurrency:
+      group: update-feeds
+      cancel-in-progress: false
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -37,20 +51,27 @@ jobs:
 
       - name: Crawl historical archive (manual trigger only)
         if: ${{ github.event.inputs.crawl_archive == 'true' }}
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: |
-          LIMIT=${{ github.event.inputs.archive_limit || '500' }}
-          python scripts/archive_crawler.py --limit $LIMIT
+          LIMIT=${{ github.event.inputs.archive_limit || '300' }}
+          STRATEGY=${{ github.event.inputs.archive_strategy || 'all' }}
+          TANK="${{ github.event.inputs.archive_tank }}"
+          if [ -n "$TANK" ]; then
+            python scripts/archive_crawler.py --limit $LIMIT --strategy $STRATEGY --tank "$TANK"
+          else
+            python scripts/archive_crawler.py --limit $LIMIT --strategy $STRATEGY
+          fi
 
       - name: Commit changes
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add feeds.json
-          # archive.json 可能很大，单独提交
           if [ -f archive.json ]; then
             git add archive.json
           fi
-                    git diff --cached --quiet && echo "No changes" || (
+          git diff --cached --quiet && echo "No changes" || (
             git commit -m "auto: update feeds and archive"
             git pull --rebase origin main
             git push
