@@ -23,7 +23,7 @@ TANKS_FILE = SCRIPT_DIR / "think_tanks.json"
 ALERTS_FILE= SCRIPT_DIR / "alerts_config.json"
 OUT_FILE   = ROOT_DIR / "feeds.json"
 
-PER_FEED   = 5
+PER_FEED   =20
 TIMEOUT    = 15
 DELAY      = 0.3
 BATCH      = 40
